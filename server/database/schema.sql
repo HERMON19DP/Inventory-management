@@ -72,14 +72,14 @@ CREATE TABLE stock_transactions (
     -- IN: positive
     -- OUT: negative
     -- ADJUSTMENT: signed difference
-    quantity_change INT NOT NULL,
+    quantity_change BIGINT NOT NULL,
     previous_quantity INT UNSIGNED NOT NULL,
     new_quantity INT UNSIGNED NOT NULL,
     notes VARCHAR(500),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT chk_transaction_change CHECK (quantity_change <> 0),
     CONSTRAINT chk_transaction_quantities CHECK (
-        new_quantity = previous_quantity + quantity_change
+        CAST(new_quantity AS DECIMAL(20, 0)) = CAST(previous_quantity AS DECIMAL(20, 0)) + CAST(quantity_change AS DECIMAL(20, 0))
     ),
     CONSTRAINT fk_transaction_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE RESTRICT,
     CONSTRAINT fk_transaction_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE RESTRICT,
