@@ -8,6 +8,7 @@ const errorHandler = require("./middleware/error.middleware");
 const authRoutes = require("./modules/auth/auth.routes");
 const productRoutes = require("./modules/products/product.routes");
 const supplierRoutes = require("./modules/suppliers/supplier.routes");
+const categoryRoutes = require("./modules/categories/category.routes");
 
 const app = express();
 
@@ -43,6 +44,7 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/suppliers", supplierRoutes);
+app.use("/api/categories", categoryRoutes);
 
 // 404 handling
 app.use(notFound);
