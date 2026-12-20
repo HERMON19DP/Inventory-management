@@ -10,6 +10,9 @@ const productRoutes = require("./modules/products/product.routes");
 const supplierRoutes = require("./modules/suppliers/supplier.routes");
 const categoryRoutes = require("./modules/categories/category.routes");
 const stockRoutes = require("./modules/stock/stock.routes");
+const dashboardRoutes = require("./modules/dashboard/dashboard.routes");
+const alertRoutes = require("./modules/alerts/alert.routes");
+const reportRoutes = require("./modules/reports/report.routes");
 
 const app = express();
 
@@ -47,6 +50,9 @@ app.use("/api/products", productRoutes);
 app.use("/api/suppliers", supplierRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/stock", stockRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/alerts", alertRoutes);
+app.use("/api/reports", reportRoutes);
 
 // 404 handling
 app.use(notFound);
