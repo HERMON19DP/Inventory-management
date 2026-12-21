@@ -6,6 +6,9 @@ import AppLayout from "./components/layout/AppLayout";
 import LoginPage from "./pages/LoginPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
 import DashboardPage from "./pages/DashboardPage";
+import ProductsPage from "./pages/ProductsPage";
+import ProductFormPage from "./pages/ProductFormPage";
+import ProductDetailsPage from "./pages/ProductDetailsPage";
 
 function UnauthorizedPage() {
   return (
@@ -31,24 +34,10 @@ function AppRoutes() {
         <Route element={<AppLayout />}>
           <Route path="/dashboard" element={<DashboardPage />} />
 
-          <Route
-            path="/products"
-            element={
-              <PlaceholderPage
-                title="Products"
-                description="Manage your inventory products."
-              />
-            }
-          />
-          <Route
-            path="/products/:id"
-            element={
-              <PlaceholderPage
-                title="Product Details"
-                description="View detailed product information."
-              />
-            }
-          />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/products/new" element={<ProductFormPage />} />
+          <Route path="/products/:id/edit" element={<ProductFormPage />} />
+          <Route path="/products/:id" element={<ProductDetailsPage />} />
 
           <Route
             path="/categories"

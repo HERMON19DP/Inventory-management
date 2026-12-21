@@ -24,7 +24,14 @@ async function getDashboardStats() {
       (SELECT COUNT(*)
        FROM products
        WHERE is_active = TRUE
-         AND quantity = 0) AS out_of_stock_products
+         AND quantity = 0) AS out_of_stock_products,
+
+      (SELECT COUNT(*)
+       FROM products) AS all_products,
+
+      (SELECT COUNT(*)
+        FROM products
+        WHERE is_active = TRUE) AS active_products
   `);
 
   const stats = rows[0];
@@ -35,6 +42,8 @@ async function getDashboardStats() {
     total_stock: Number(stats.total_stock),
     low_stock_products: Number(stats.low_stock_products),
     out_of_stock_products: Number(stats.out_of_stock_products),
+    all_products: Number(stats.all_products),
+    active_products: Number(stats.active_products),
   };
 }
 
