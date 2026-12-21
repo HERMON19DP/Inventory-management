@@ -2,9 +2,11 @@ const express = require("express");
 
 const {
   getCategories,
+  getCategoryStats,
   getCategory,
   createCategory,
   updateCategory,
+  updateCategoryStatus,
   deleteCategory,
 } = require("./category.controller");
 
@@ -13,6 +15,8 @@ const {
   categoryListValidation,
   categoryCreateValidation,
   categoryUpdateValidation,
+  categoryStatusValidation,
+  categoryDetailsValidation,
 } = require("./category.validation");
 
 const authenticate = require("../../middleware/auth.middleware");
@@ -26,9 +30,10 @@ router.use(authenticate);
 
 // GET /api/categories
 router.get("/", categoryListValidation, validateRequest, getCategories);
+router.get("/stats", getCategoryStats);
 
 // GET /api/categories/:id
-router.get("/:id", categoryIdValidation, validateRequest, getCategory);
+router.get("/:id", categoryDetailsValidation, validateRequest, getCategory);
 
 // POST /api/categories
 router.post(
@@ -46,6 +51,14 @@ router.put(
   categoryUpdateValidation,
   validateRequest,
   updateCategory,
+);
+
+router.patch(
+  "/:id/status",
+  authorizeRoles("admin"),
+  categoryStatusValidation,
+  validateRequest,
+  updateCategoryStatus,
 );
 
 // DELETE /api/categories/:id

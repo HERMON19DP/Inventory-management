@@ -15,6 +15,8 @@ import EditSupplierPage from "./pages/EditSupplierPage";
 import SupplierDetailsPage from "./pages/SupplierDetailsPage";
 import StockOperationsPage from "./pages/StockOperationsPage";
 import ReportsPage from "./pages/ReportsPage";
+import CategoriesPage from "./pages/CategoriesPage";
+import CategoryDetailsPage from "./pages/CategoryDetailsPage";
 
 function UnauthorizedPage() {
   return (
@@ -45,15 +47,8 @@ function AppRoutes() {
           <Route path="/products/:id/edit" element={<ProductFormPage />} />
           <Route path="/products/:id" element={<ProductDetailsPage />} />
 
-          <Route
-            path="/categories"
-            element={
-              <PlaceholderPage
-                title="Categories"
-                description="Organize your inventory categories."
-              />
-            }
-          />
+          <Route path="/categories" element={<CategoriesPage />} />
+          <Route path="/categories/:id" element={<CategoryDetailsPage />} />
 
           <Route path="/suppliers" element={<SuppliersPage />} />
           <Route path="/suppliers/new" element={<AddSupplierPage />} />

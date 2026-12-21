@@ -531,7 +531,7 @@ export default function SuppliersPage() {
                               to={`/suppliers/${supplier.id}/edit`}
                               aria-label={`Edit ${supplier.name}`}
                               title="Edit supplier"
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-amber-50 hover:text-amber-600"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
                             >
                               <Pencil size={16} />
                             </Link>

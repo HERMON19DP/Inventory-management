@@ -20,11 +20,23 @@ const categoryListValidation = [
     .withMessage("Page must be a positive integer.")
     .toInt(),
 
+  query("status")
+    .optional()
+    .isIn(["active", "inactive", "all"])
+    .withMessage("Status must be active, inactive, or all."),
+
   query("limit")
     .optional()
     .isInt({ min: 1, max: 100 })
     .withMessage("Limit must be between 1 and 100.")
     .toInt(),
+];
+
+const categoryDetailsValidation = [
+  ...categoryIdValidation,
+  query("search").optional().trim().isLength({ max: 100 }).withMessage("Search query cannot exceed 100 characters."),
+  query("page").optional().isInt({ min: 1 }).withMessage("Page must be a positive integer.").toInt(),
+  query("limit").optional().isInt({ min: 1, max: 100 }).withMessage("Limit must be between 1 and 100.").toInt(),
 ];
 
 const categoryCreateValidation = [
@@ -47,9 +59,16 @@ const categoryUpdateValidation = [
   ...categoryCreateValidation,
 ];
 
+const categoryStatusValidation = [
+  ...categoryIdValidation,
+  body("is_active").isBoolean().withMessage("is_active must be true or false.").toBoolean(),
+];
+
 module.exports = {
   categoryIdValidation,
   categoryListValidation,
+  categoryDetailsValidation,
   categoryCreateValidation,
   categoryUpdateValidation,
+  categoryStatusValidation,
 };

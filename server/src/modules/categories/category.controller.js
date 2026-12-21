@@ -13,17 +13,29 @@ async function getCategories(req, res, next) {
   }
 }
 
+async function getCategoryStats(req, res, next) {
+  try {
+    const stats = await categoryService.getCategoryStats();
+    res.status(200).json({ success: true, data: { stats } });
+  } catch (error) { next(error); }
+}
+
 async function getCategory(req, res, next) {
   try {
-    const category = await categoryService.getCategoryById(req.params.id);
-
     res.status(200).json({
       success: true,
-      data: { category },
+      data: await categoryService.getCategoryDetails(req.params.id, req.query),
     });
   } catch (error) {
     next(error);
   }
+}
+
+async function updateCategoryStatus(req, res, next) {
+  try {
+    const category = await categoryService.updateCategoryStatus(req.params.id, req.body.is_active);
+    res.status(200).json({ success: true, message: "Category status updated successfully.", data: { category } });
+  } catch (error) { next(error); }
 }
 
 async function createCategory(req, res, next) {
@@ -72,8 +84,10 @@ async function deleteCategory(req, res, next) {
 
 module.exports = {
   getCategories,
+  getCategoryStats,
   getCategory,
   createCategory,
   updateCategory,
+  updateCategoryStatus,
   deleteCategory,
 };

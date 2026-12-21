@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import {
   Package,
   Boxes,
@@ -22,6 +23,8 @@ import StockHistoryTable from "../components/stock/StockHistoryTable";
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
 export default function StockOperationsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [stats, setStats] = useState(null);
   const [statsLoading, setStatsLoading] = useState(true);
   const [statsError, setStatsError] = useState("");
@@ -31,6 +34,15 @@ export default function StockOperationsPage() {
   const [showStockInModal, setShowStockInModal] = useState(false);
   const [showStockOutModal, setShowStockOutModal] = useState(false);
   const [showAdjustmentModal, setShowAdjustmentModal] = useState(false);
+
+  useEffect(() => {
+    const operation = location.state?.operation;
+    if (operation === "stock-in") setShowStockInModal(true);
+    if (operation === "stock-out") setShowStockOutModal(true);
+    if (operation === "stock-in" || operation === "stock-out") {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.pathname, location.state, navigate]);
 
   const { user } = useAuth();
   const isAdmin = user?.role?.toLowerCase() === "admin";

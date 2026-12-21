@@ -23,25 +23,27 @@ const quickActions = [
     label: "Add Product",
     description: "Add a new product to your inventory",
     icon: PackagePlus,
-    to: "/products",
+    to: "/products/new",
   },
   {
     label: "Stock In",
     description: "Record incoming stock",
     icon: ArrowDownToLine,
     to: "/stock/operations",
+    state: { operation: "stock-in" },
   },
   {
     label: "Stock Out",
     description: "Record outgoing stock",
     icon: ArrowUpFromLine,
     to: "/stock/operations",
+    state: { operation: "stock-out" },
   },
   {
     label: "Add Supplier",
     description: "Register a new supplier",
     icon: Truck,
-    to: "/suppliers",
+    to: "/suppliers/new",
   },
 ];
 
@@ -161,6 +163,7 @@ export default function DashboardPage() {
               <Link
                 key={action.label}
                 to={action.to}
+                state={action.state}
                 className="group rounded-xl border border-slate-200 bg-white p-5 transition hover:border-blue-300 hover:shadow-sm"
               >
                 <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 transition group-hover:bg-blue-100">
