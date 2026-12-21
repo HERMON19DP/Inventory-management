@@ -57,15 +57,7 @@ function AppRoutes() {
           <Route path="/suppliers/:id" element={<SupplierDetailsPage />} />
 
           <Route path="/stock/operations" element={<StockOperationsPage />} />
-          <Route
-            path="/stock/transactions"
-            element={
-              <PlaceholderPage
-                title="Transaction History"
-                description="Review inventory movements."
-              />
-            }
-          />
+          <Route path="/stock/transactions" element={<Navigate to="/stock/operations" replace />} />
           <Route path="/stock/alerts" element={<StockAlertsPage />} />
 
           <Route path="/reports" element={<ReportsPage />} />
