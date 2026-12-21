@@ -6,7 +6,12 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
-    "dev": "nodemon src/server.js"
+    "dev": "nodemon src/server.js",
+    "seed:users": "node database/seeds/users.seed.js",
+    "seed:categories": "node database/seeds/categories.seed.js",
+    "seed:suppliers": "node database/seeds/suppliers.seed.js",
+    "seed:products": "node database/seeds/products.seed.js",
+    "seed:transactions": "node database/seeds/transactions.seed.js"
   },
   "keywords": [],
   "author": "",
