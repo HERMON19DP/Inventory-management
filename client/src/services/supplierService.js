@@ -24,3 +24,8 @@ export async function updateSupplier(id, supplierData) {
   const response = await api.put(`/suppliers/${id}`, supplierData);
   return response.data.data;
 }
+
+export async function deactivateSupplier(id) {
+  const response = await api.delete(`/suppliers/${id}`);
+  return response.data;
+}

@@ -47,6 +47,12 @@ const stockHistoryValidation = [
     .withMessage("Product ID must be a positive integer.")
     .toInt(),
 
+  query("supplier_id")
+    .optional()
+    .isInt({ min: 1 })
+    .withMessage("Supplier ID must be a positive integer.")
+    .toInt(),
+
   query("type")
     .optional()
     .isIn(["IN", "OUT", "ADJUSTMENT"])

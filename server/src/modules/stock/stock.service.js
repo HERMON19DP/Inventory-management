@@ -168,7 +168,7 @@ async function adjustStock(data, userId) {
 }
 
 async function getStockHistory(filters) {
-  const { product_id, type, page = 1, limit = 20 } = filters;
+  const { product_id, supplier_id, type, page = 1, limit = 20 } = filters;
 
   const conditions = [];
   const params = [];
@@ -176,6 +176,11 @@ async function getStockHistory(filters) {
   if (product_id) {
     conditions.push("st.product_id = ?");
     params.push(Number(product_id));
+  }
+
+  if (supplier_id) {
+    conditions.push("p.supplier_id = ?");
+    params.push(Number(supplier_id));
   }
 
   if (type) {
@@ -189,8 +194,9 @@ async function getStockHistory(filters) {
 
   const [countRows] = await pool.execute(
     `SELECT COUNT(*) AS total
-     FROM stock_transactions st
-     ${whereClause}`,
+   FROM stock_transactions st
+   INNER JOIN products p ON p.id = st.product_id
+   ${whereClause}`,
     params,
   );
 

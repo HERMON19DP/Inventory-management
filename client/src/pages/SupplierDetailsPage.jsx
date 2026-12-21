@@ -16,11 +16,13 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  LoaderCircle,
 } from "lucide-react";
 
 import { getSupplierById } from "../services/supplierService";
 import { getSupplierProducts } from "../services/productService";
 import { useAuth } from "../context/AuthContext";
+import { getStockHistory } from "../services/stockService";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
@@ -78,6 +80,14 @@ function SupplierDetailsPage() {
   const [productPagination, setProductPagination] = useState(null);
   const [productsLoading, setProductsLoading] = useState(false);
   const [productsError, setProductsError] = useState("");
+
+  const [transactions, setTransactions] = useState([]);
+  const [activityType, setActivityType] = useState("all");
+  const [activityPage, setActivityPage] = useState(1);
+  const [activityPagination, setActivityPagination] = useState(null);
+  const [activityLoading, setActivityLoading] = useState(false);
+  const [activityError, setActivityError] = useState("");
+  const [activityRetry, setActivityRetry] = useState(0);
 
   // Fetch supplier details.
   useEffect(() => {
@@ -157,6 +167,48 @@ function SupplierDetailsPage() {
     };
   }, [activeTab, id, productSearch, productActivity, productPage]);
 
+  // Fetch supplier-specific stock activity.
+  useEffect(() => {
+    if (activeTab !== "Activity") return;
+
+    let cancelled = false;
+
+    async function fetchActivity() {
+      setActivityLoading(true);
+      setActivityError("");
+
+      try {
+        const data = await getStockHistory({
+          supplier_id: id,
+          ...(activityType !== "all" && { type: activityType }),
+          page: activityPage,
+          limit: 10,
+        });
+
+        if (!cancelled) {
+          setTransactions(data.transactions || []);
+          setActivityPagination(data.pagination || null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setActivityError(
+            err.response?.data?.message || "Failed to load supplier activity.",
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setActivityLoading(false);
+        }
+      }
+    }
+
+    fetchActivity();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab, id, activityType, activityPage, activityRetry]);
+
   if (isLoading) {
     return (
       <div className="max-w-5xl animate-pulse space-y-6">
@@ -222,6 +274,17 @@ function SupplierDetailsPage() {
 
   const currentPage = Number(productPagination?.page ?? productPage);
 
+  const activityTotalPages = Math.max(
+    1,
+    Number(activityPagination?.totalPages ?? 1),
+  );
+
+  const activityCurrentPage = Number(activityPagination?.page ?? activityPage);
+
+  const totalActivityRecords = Number(
+    activityPagination?.total ?? transactions.length,
+  );
+
   const totalProductRecords = Number(
     productPagination?.total ?? products.length,
   );
@@ -229,7 +292,7 @@ function SupplierDetailsPage() {
   const tabs = [
     { label: "Overview", icon: Building2 },
     { label: "Products", icon: Package },
-    { label: "Activity", icon: Activity, disabled: true },
+    { label: "Activity", icon: Activity },
   ];
 
   return (
@@ -712,6 +775,252 @@ function SupplierDetailsPage() {
                   </div>
                 </div>
               )}
+            </>
+          )}
+
+          {/* ACTIVITY TAB */}
+          {activeTab === "Activity" && (
+            <>
+              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Stock Movement History
+                  </h2>
+                  <p className="mt-1 text-sm text-slate-500">
+                    Stock transactions recorded for products supplied by{" "}
+                    {supplier.name}.
+                  </p>
+                </div>
+
+                <span className="text-sm font-medium text-slate-500">
+                  {numberFormatter.format(totalActivityRecords)} transactions
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <select
+                  value={activityType}
+                  onChange={(event) => {
+                    setActivityType(event.target.value);
+                    setActivityPage(1);
+                  }}
+                  className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                >
+                  <option value="all">All Transactions</option>
+                  <option value="IN">Stock In</option>
+                  <option value="OUT">Stock Out</option>
+                  <option value="ADJUSTMENT">Adjustments</option>
+                </select>
+              </div>
+
+              <div className="overflow-hidden rounded-xl border border-slate-200">
+                {activityLoading ? (
+                  <div className="flex min-h-64 items-center justify-center">
+                    <div className="flex items-center gap-2 text-sm text-slate-500">
+                      <LoaderCircle className="animate-spin" size={18} />
+                      Loading stock activity...
+                    </div>
+                  </div>
+                ) : activityError ? (
+                  <div className="flex min-h-64 flex-col items-center justify-center gap-3 px-5 text-center">
+                    <AlertCircle size={24} className="text-red-500" />
+                    <p className="text-sm text-red-600">{activityError}</p>
+
+                    <button
+                      type="button"
+                      onClick={() => setActivityRetry((count) => count + 1)}
+                      className="text-sm font-medium text-blue-600 hover:text-blue-700"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : transactions.length === 0 ? (
+                  <div className="flex min-h-64 flex-col items-center justify-center px-5 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                      <Activity size={23} />
+                    </div>
+
+                    <h3 className="mt-3 text-sm font-semibold text-slate-800">
+                      No stock activity found
+                    </h3>
+
+                    <p className="mt-1 max-w-sm text-sm text-slate-500">
+                      No stock transactions have been recorded for this supplier
+                      yet.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full min-w-[1050px] text-left">
+                      <thead className="bg-slate-50">
+                        <tr className="border-b border-slate-200">
+                          {[
+                            "Date & Time",
+                            "Product",
+                            "Transaction",
+                            "Quantity Change",
+                            "Stock Level",
+                            "Recorded By",
+                            "Notes",
+                          ].map((heading) => (
+                            <th
+                              key={heading}
+                              className="px-5 py-3 text-xs font-semibold uppercase tracking-wide text-slate-500"
+                            >
+                              {heading}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+
+                      <tbody className="divide-y divide-slate-100">
+                        {transactions.map((transaction) => {
+                          const change = Number(transaction.quantity_change);
+                          const transactionStyles = {
+                            IN: "bg-emerald-50 text-emerald-700",
+                            OUT: "bg-red-50 text-red-700",
+                            ADJUSTMENT: "bg-amber-50 text-amber-700",
+                          };
+
+                          const transactionLabels = {
+                            IN: "Stock In",
+                            OUT: "Stock Out",
+                            ADJUSTMENT: "Adjustment",
+                          };
+
+                          return (
+                            <tr
+                              key={transaction.id}
+                              className="transition hover:bg-slate-50/70"
+                            >
+                              <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
+                                {transaction.created_at
+                                  ? new Date(
+                                      transaction.created_at,
+                                    ).toLocaleString("en-IN", {
+                                      day: "2-digit",
+                                      month: "short",
+                                      year: "numeric",
+                                      hour: "2-digit",
+                                      minute: "2-digit",
+                                    })
+                                  : "—"}
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <p className="text-sm font-medium text-slate-900">
+                                  {transaction.product_name ||
+                                    "Unknown product"}
+                                </p>
+                                <p className="mt-1 text-xs text-slate-500">
+                                  {transaction.sku || "No SKU"}
+                                </p>
+                              </td>
+
+                              <td className="px-5 py-4">
+                                <span
+                                  className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${
+                                    transactionStyles[
+                                      transaction.transaction_type
+                                    ] || "bg-slate-100 text-slate-600"
+                                  }`}
+                                >
+                                  {transactionLabels[
+                                    transaction.transaction_type
+                                  ] || transaction.transaction_type}
+                                </span>
+                              </td>
+
+                              <td
+                                className={`whitespace-nowrap px-5 py-4 text-sm font-semibold tabular-nums ${
+                                  change > 0
+                                    ? "text-emerald-600"
+                                    : change < 0
+                                      ? "text-red-600"
+                                      : "text-slate-600"
+                                }`}
+                              >
+                                {change > 0 ? "+" : ""}
+                                {numberFormatter.format(change)}
+                              </td>
+
+                              <td className="whitespace-nowrap px-5 py-4 text-sm tabular-nums text-slate-700">
+                                {numberFormatter.format(
+                                  Number(transaction.previous_quantity) || 0,
+                                )}
+                                <span className="mx-2 text-slate-400">→</span>
+                                <span className="font-semibold text-slate-900">
+                                  {numberFormatter.format(
+                                    Number(transaction.new_quantity) || 0,
+                                  )}
+                                </span>
+                              </td>
+
+                              <td className="px-5 py-4 text-sm text-slate-700">
+                                {transaction.user_name || "Unknown user"}
+                              </td>
+
+                              <td className="max-w-xs px-5 py-4 text-sm text-slate-500">
+                                <p
+                                  className="truncate"
+                                  title={transaction.notes || ""}
+                                >
+                                  {transaction.notes || "—"}
+                                </p>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+
+              {!activityLoading &&
+                !activityError &&
+                transactions.length > 0 && (
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="text-sm text-slate-500">
+                      Page{" "}
+                      <span className="font-medium text-slate-700">
+                        {activityCurrentPage}
+                      </span>{" "}
+                      of{" "}
+                      <span className="font-medium text-slate-700">
+                        {activityTotalPages}
+                      </span>
+                    </p>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={activityCurrentPage <= 1}
+                        onClick={() =>
+                          setActivityPage((page) => Math.max(1, page - 1))
+                        }
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <ChevronLeft size={16} />
+                        Previous
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={activityCurrentPage >= activityTotalPages}
+                        onClick={() =>
+                          setActivityPage((page) =>
+                            Math.min(activityTotalPages, page + 1),
+                          )
+                        }
+                        className="inline-flex h-9 items-center gap-1 rounded-lg border border-slate-200 px-3 text-sm font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        Next
+                        <ChevronRight size={16} />
+                      </button>
+                    </div>
+                  </div>
+                )}
             </>
           )}
         </div>

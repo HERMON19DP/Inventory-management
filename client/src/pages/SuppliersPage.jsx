@@ -8,7 +8,7 @@ import {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
-  Eye,
+  Trash2,
   LoaderCircle,
   MapPin,
   Plus,
@@ -18,7 +18,11 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import StatCard from "../components/dashboard/StatCard";
 import { useAuth } from "../context/AuthContext";
-import { getSuppliers, getSupplierStats } from "../services/supplierService";
+import {
+  getSuppliers,
+  getSupplierStats,
+  deactivateSupplier,
+} from "../services/supplierService";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
@@ -73,6 +77,7 @@ export default function SuppliersPage() {
   const navigate = useNavigate();
 
   const successMessage = location.state?.successMessage;
+  const [deactivatingSupplierId, setDeactivatingSupplierId] = useState(null);
 
   function dismissSuccessMessage() {
     navigate(location.pathname, {
@@ -209,6 +214,31 @@ export default function SuppliersPage() {
       iconBackground: "bg-slate-100",
     },
   ];
+
+  async function handleDeactivateSupplier(supplier) {
+    const confirmed = window.confirm(
+      `Are you sure you want to deactivate "${supplier.name}"? This supplier will no longer be available when creating or editing products.`,
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeactivatingSupplierId(supplier.id);
+
+      await deactivateSupplier(supplier.id);
+
+      // Refresh supplier list and overview statistics.
+      setSuppliersRetry((count) => count + 1);
+      setStatsRetry((count) => count + 1);
+    } catch (error) {
+      window.alert(
+        error.response?.data?.message ||
+          "Unable to deactivate supplier. Please try again.",
+      );
+    } finally {
+      setDeactivatingSupplierId(null);
+    }
+  }
 
   return (
     <div className="space-y-7">
@@ -495,16 +525,6 @@ export default function SuppliersPage() {
 
                       <td className="px-5 py-4 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          {/* View supplier */}
-                          <Link
-                            to={`/suppliers/${supplier.id}`}
-                            aria-label={`View ${supplier.name}`}
-                            title="View supplier"
-                            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
-                          >
-                            <Eye size={16} />
-                          </Link>
-
                           {/* Edit supplier */}
                           {isAdmin && (
                             <Link
@@ -515,6 +535,27 @@ export default function SuppliersPage() {
                             >
                               <Pencil size={16} />
                             </Link>
+                          )}
+
+                          {/* Deactivate supplier */}
+                          {isAdmin && Number(supplier.is_active) === 1 && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeactivateSupplier(supplier)}
+                              disabled={deactivatingSupplierId === supplier.id}
+                              aria-label={`Deactivate ${supplier.name}`}
+                              title="Deactivate supplier"
+                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                              {deactivatingSupplierId === supplier.id ? (
+                                <LoaderCircle
+                                  size={16}
+                                  className="animate-spin"
+                                />
+                              ) : (
+                                <Trash2 size={16} />
+                              )}
+                            </button>
                           )}
                         </div>
                       </td>
