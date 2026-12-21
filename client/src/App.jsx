@@ -5,6 +5,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import AppLayout from "./components/layout/AppLayout";
 import LoginPage from "./pages/LoginPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
+import DashboardPage from "./pages/DashboardPage";
 
 function UnauthorizedPage() {
   return (
@@ -28,15 +29,7 @@ function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
-          <Route
-            path="/dashboard"
-            element={
-              <PlaceholderPage
-                title="Dashboard"
-                description="Your inventory at a glance."
-              />
-            }
-          />
+          <Route path="/dashboard" element={<DashboardPage />} />
 
           <Route
             path="/products"
