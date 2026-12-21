@@ -25,6 +25,11 @@ const supplierListValidation = [
     .isInt({ min: 1, max: 100 })
     .withMessage("Limit must be between 1 and 100.")
     .toInt(),
+
+  query("status")
+    .optional()
+    .isIn(["active", "inactive", "all"])
+    .withMessage("Status must be active, inactive, or all."),
 ];
 
 const supplierCreateValidation = [

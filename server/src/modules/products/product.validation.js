@@ -26,6 +26,11 @@ const productListValidation = [
     .withMessage("Supplier must be a positive integer.")
     .toInt(),
 
+  query("activity")
+    .optional()
+    .isIn(["active", "inactive", "all"])
+    .withMessage("Invalid product activity filter."),
+
   query("status")
     .optional()
     .isIn(["low-stock", "out-of-stock", "in-stock"])

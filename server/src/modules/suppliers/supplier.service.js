@@ -2,15 +2,23 @@ const pool = require("../../config/db");
 
 const SUPPLIER_SELECT = `
   SELECT
-    id,
-    name,
-    email,
-    phone,
-    address,
-    is_active,
-    created_at,
-    updated_at
-  FROM suppliers
+    s.id,
+    s.name,
+    s.email,
+    s.phone,
+    s.address,
+    s.is_active,
+    s.created_at,
+    s.updated_at,
+    COUNT(p.id) AS product_count,
+    COALESCE(
+      SUM(
+        CASE WHEN p.is_active = TRUE THEN 1 ELSE 0 END
+      ),
+      0
+    ) AS active_product_count
+  FROM suppliers s
+  LEFT JOIN products p ON p.supplier_id = s.id
 `;
 
 function createError(message, statusCode) {
@@ -20,25 +28,32 @@ function createError(message, statusCode) {
 }
 
 async function getSuppliers(filters) {
-  const { search, page = 1, limit = 10 } = filters;
+  const { search, status = "active", page = 1, limit = 10 } = filters;
 
-  const conditions = ["is_active = TRUE"];
+  const conditions = [];
   const params = [];
 
+  if (status === "active") {
+    conditions.push("s.is_active = TRUE");
+  } else if (status === "inactive") {
+    conditions.push("s.is_active = FALSE");
+  }
+
   if (search) {
-    conditions.push("(name LIKE ? OR email LIKE ? OR phone LIKE ?)");
+    conditions.push("(s.name LIKE ? OR s.email LIKE ? OR s.phone LIKE ?)");
 
     const searchTerm = `%${search}%`;
-
     params.push(searchTerm, searchTerm, searchTerm);
   }
 
-  const whereClause = conditions.join(" AND ");
+  const whereClause = conditions.length
+    ? `WHERE ${conditions.join(" AND ")}`
+    : "";
 
   const [countRows] = await pool.execute(
     `SELECT COUNT(*) AS total
-     FROM suppliers
-     WHERE ${whereClause}`,
+     FROM suppliers s
+     ${whereClause}`,
     params,
   );
 
@@ -46,9 +61,24 @@ async function getSuppliers(filters) {
   const offset = (Number(page) - 1) * Number(limit);
 
   const [suppliers] = await pool.execute(
-    `${SUPPLIER_SELECT}
-     WHERE ${whereClause}
-     ORDER BY created_at DESC, id DESC
+    `SELECT
+       s.id,
+       s.name,
+       s.email,
+       s.phone,
+       s.address,
+       s.is_active,
+       s.created_at,
+       s.updated_at,
+       COUNT(p.id) AS product_count,
+       SUM(
+         CASE WHEN p.is_active = TRUE THEN 1 ELSE 0 END
+       ) AS active_product_count
+     FROM suppliers s
+     LEFT JOIN products p ON p.supplier_id = s.id
+     ${whereClause}
+     GROUP BY s.id
+     ORDER BY s.created_at DESC, s.id DESC
      LIMIT ? OFFSET ?`,
     [...params, Number(limit), offset],
   );
@@ -67,7 +97,8 @@ async function getSuppliers(filters) {
 async function getSupplierById(id) {
   const [suppliers] = await pool.execute(
     `${SUPPLIER_SELECT}
-     WHERE id = ? AND is_active = TRUE
+     WHERE s.id = ?
+     GROUP BY s.id
      LIMIT 1`,
     [id],
   );
@@ -140,8 +171,27 @@ async function deactivateSupplier(id) {
   }
 }
 
+async function getSupplierStats() {
+  const [rows] = await pool.execute(`
+    SELECT
+      COUNT(*) AS total_suppliers,
+      SUM(CASE WHEN is_active = TRUE THEN 1 ELSE 0 END)
+        AS active_suppliers,
+      SUM(CASE WHEN is_active = FALSE THEN 1 ELSE 0 END)
+        AS inactive_suppliers
+    FROM suppliers
+  `);
+
+  return {
+    total_suppliers: Number(rows[0].total_suppliers),
+    active_suppliers: Number(rows[0].active_suppliers),
+    inactive_suppliers: Number(rows[0].inactive_suppliers),
+  };
+}
+
 module.exports = {
   getSuppliers,
+  getSupplierStats,
   getSupplierById,
   createSupplier,
   updateSupplier,

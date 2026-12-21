@@ -9,6 +9,10 @@ import DashboardPage from "./pages/DashboardPage";
 import ProductsPage from "./pages/ProductsPage";
 import ProductFormPage from "./pages/ProductFormPage";
 import ProductDetailsPage from "./pages/ProductDetailsPage";
+import SuppliersPage from "./pages/SuppliersPage";
+import AddSupplierPage from "./pages/AddSupplierPage";
+import EditSupplierPage from "./pages/EditSupplierPage";
+import SupplierDetailsPage from "./pages/SupplierDetailsPage";
 
 function UnauthorizedPage() {
   return (
@@ -49,24 +53,10 @@ function AppRoutes() {
             }
           />
 
-          <Route
-            path="/suppliers"
-            element={
-              <PlaceholderPage
-                title="Suppliers"
-                description="Manage your suppliers."
-              />
-            }
-          />
-          <Route
-            path="/suppliers/:id"
-            element={
-              <PlaceholderPage
-                title="Supplier Details"
-                description="View supplier information."
-              />
-            }
-          />
+          <Route path="/suppliers" element={<SuppliersPage />} />
+          <Route path="/suppliers/new" element={<AddSupplierPage />} />
+          <Route path="/suppliers/:id/edit" element={<EditSupplierPage />} />
+          <Route path="/suppliers/:id" element={<SupplierDetailsPage />} />
 
           <Route
             path="/stock/operations"

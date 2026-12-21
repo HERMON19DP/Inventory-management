@@ -6,6 +6,7 @@ const {
   createSupplier,
   updateSupplier,
   deleteSupplier,
+  getSupplierStats,
 } = require("./supplier.controller");
 
 const {
@@ -26,6 +27,8 @@ router.use(authenticate);
 
 // GET /api/suppliers
 router.get("/", supplierListValidation, validateRequest, getSuppliers);
+
+router.get("/stats", getSupplierStats);
 
 // GET /api/suppliers/:id
 router.get("/:id", supplierIdValidation, validateRequest, getSupplier);

@@ -24,3 +24,17 @@ export async function deactivateProduct(id) {
   const response = await api.delete(`/products/${id}`);
   return response.data;
 }
+
+export async function getSupplierProducts(supplierId, params = {}) {
+  const response = await api.get("/products", {
+    params: {
+      supplier: supplierId,
+      activity: "all",
+      page: 1,
+      limit: 10,
+      ...params,
+    },
+  });
+
+  return response.data.data;
+}

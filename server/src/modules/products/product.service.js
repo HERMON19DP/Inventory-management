@@ -60,10 +60,25 @@ async function validateReferences(connection, categoryId, supplierId) {
 }
 
 async function getProducts(filters) {
-  const { search, category, supplier, status, page = 1, limit = 10 } = filters;
+  const {
+    search,
+    category,
+    supplier,
+    status,
+    activity = "active",
+    page = 1,
+    limit = 10,
+  } = filters;
 
-  const conditions = ["p.is_active = TRUE"];
+  const conditions = [];
   const params = [];
+
+  // Product activity filter.
+  if (activity === "active") {
+    conditions.push("p.is_active = TRUE");
+  } else if (activity === "inactive") {
+    conditions.push("p.is_active = FALSE");
+  }
 
   if (search) {
     conditions.push("(p.name LIKE ? OR p.sku LIKE ?)");

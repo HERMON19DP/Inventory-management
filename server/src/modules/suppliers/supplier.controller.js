@@ -70,10 +70,24 @@ async function deleteSupplier(req, res, next) {
   }
 }
 
+async function getSupplierStats(req, res, next) {
+  try {
+    const stats = await supplierService.getSupplierStats();
+
+    res.status(200).json({
+      success: true,
+      data: stats,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 module.exports = {
   getSuppliers,
   getSupplier,
   createSupplier,
   updateSupplier,
   deleteSupplier,
+  getSupplierStats,
 };
