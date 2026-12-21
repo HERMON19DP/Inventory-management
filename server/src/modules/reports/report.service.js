@@ -6,234 +6,130 @@ function createError(message, statusCode) {
   return error;
 }
 
-function buildCurrentStockQuery(filters) {
-  const { search, category, supplier, status } = filters;
-
+function buildStockConditions(filters) {
+  const { search, categoryId, supplierId, status } = filters;
   const conditions = ["p.is_active = TRUE"];
   const params = [];
-
   if (search) {
-    conditions.push("(p.NAME LIKE ? OR p.sku LIKE ?)");
+    conditions.push("(p.name LIKE ? OR p.sku LIKE ?)");
     params.push(`%${search}%`, `%${search}%`);
   }
-
-  if (category) {
-    conditions.push("p.category_id = ?");
-    params.push(Number(category));
-  }
-
-  if (supplier) {
-    conditions.push("p.supplier_id = ?");
-    params.push(Number(supplier));
-  }
-
-  if (status === "low-stock") {
-    conditions.push("p.quantity > 0 AND p.quantity <= p.min_stock");
-  } else if (status === "out-of-stock") {
-    conditions.push("p.quantity = 0");
-  } else if (status === "in-stock") {
-    conditions.push("p.quantity > p.min_stock");
-  }
-
-  return {
-    whereClause: conditions.join(" AND "),
-    params,
-  };
+  if (categoryId) { conditions.push("p.category_id = ?"); params.push(Number(categoryId)); }
+  if (supplierId) { conditions.push("p.supplier_id = ?"); params.push(Number(supplierId)); }
+  if (status === "LOW_STOCK") conditions.push("p.quantity > 0 AND p.quantity <= p.min_stock");
+  if (status === "OUT_OF_STOCK") conditions.push("p.quantity = 0");
+  if (status === "IN_STOCK") conditions.push("p.quantity > p.min_stock");
+  return { sql: conditions.join(" AND "), params };
 }
 
-const CURRENT_STOCK_SELECT = `
-  SELECT
-    p.id,
-    p.NAME AS name,
-    p.sku,
-    p.category_id,
-    c.name AS category_name,
-    p.supplier_id,
-    s.name AS supplier_name,
-    p.purchase_price,
-    p.selling_price,
-    p.quantity,
-    p.min_stock,
-    (p.quantity * p.purchase_price) AS inventory_cost,
-    (p.quantity * p.selling_price) AS potential_revenue
+const STOCK_SELECT = `
+  SELECT p.id, p.name, p.sku, p.category_id, c.name AS category_name,
+    p.supplier_id, s.name AS supplier_name, p.purchase_price, p.selling_price,
+    p.quantity, p.min_stock,
+    CASE WHEN p.quantity = 0 THEN 'OUT_OF_STOCK'
+      WHEN p.quantity <= p.min_stock THEN 'LOW_STOCK' ELSE 'IN_STOCK' END AS status
   FROM products p
   INNER JOIN categories c ON c.id = p.category_id
-  INNER JOIN suppliers s ON s.id = p.supplier_id
-`;
+  INNER JOIN suppliers s ON s.id = p.supplier_id`;
 
 async function getCurrentStockReport(filters) {
-  const { page = 1, limit = 20 } = filters;
-
-  const { whereClause, params } = buildCurrentStockQuery(filters);
-
-  const [countRows] = await pool.execute(
-    `SELECT COUNT(*) AS total
-     FROM products p
-     WHERE ${whereClause}`,
+  const page = Number(filters.page || 1);
+  const limit = Number(filters.limit || 20);
+  const { sql, params } = buildStockConditions(filters);
+  const [[summary]] = await pool.execute(
+    `SELECT COUNT(*) AS total_products, COALESCE(SUM(p.quantity), 0) AS total_stock_units,
+      COALESCE(SUM(CASE WHEN p.quantity > 0 AND p.quantity <= p.min_stock THEN 1 ELSE 0 END), 0) AS low_stock_products,
+      COALESCE(SUM(CASE WHEN p.quantity = 0 THEN 1 ELSE 0 END), 0) AS out_of_stock_products
+     FROM products p INNER JOIN categories c ON c.id = p.category_id INNER JOIN suppliers s ON s.id = p.supplier_id WHERE ${sql}`,
     params,
   );
-
-  const total = Number(countRows[0].total);
-  const offset = (Number(page) - 1) * Number(limit);
-
   const [products] = await pool.execute(
-    `${CURRENT_STOCK_SELECT}
-     WHERE ${whereClause}
-     ORDER BY p.NAME ASC, p.id ASC
-     LIMIT ? OFFSET ?`,
-    [...params, Number(limit), offset],
+    `${STOCK_SELECT} WHERE ${sql} ORDER BY p.name ASC, p.id ASC LIMIT ? OFFSET ?`,
+    [...params, limit, (page - 1) * limit],
   );
-
+  const total = Number(summary.total_products);
   return {
-    products,
-    pagination: {
-      total,
-      page: Number(page),
-      limit: Number(limit),
-      totalPages: Math.ceil(total / Number(limit)),
+    summary: {
+      totalProducts: total,
+      totalStockUnits: Number(summary.total_stock_units),
+      lowStockProducts: Number(summary.low_stock_products),
+      outOfStockProducts: Number(summary.out_of_stock_products),
     },
+    products,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
   };
 }
 
 async function getCurrentStockForExport(filters) {
-  const { whereClause, params } = buildCurrentStockQuery(filters);
-
-  const [products] = await pool.execute(
-    `${CURRENT_STOCK_SELECT}
-     WHERE ${whereClause}
-     ORDER BY p.NAME ASC, p.id ASC`,
-    params,
-  );
-
+  const { sql, params } = buildStockConditions(filters);
+  const [products] = await pool.execute(`${STOCK_SELECT} WHERE ${sql} ORDER BY p.name ASC, p.id ASC`, params);
   return products;
 }
 
-async function getTransactionReport(filters) {
-  const { product_id, type, from, to, page = 1, limit = 20 } = filters;
-
-  if (from && to && from > to) {
-    throw createError("From date cannot be later than to date.", 400);
-  }
-
+function buildHistoryConditions(filters, includeType = true) {
+  const { type, startDate, endDate, search, userId } = filters;
   const conditions = [];
   const params = [];
+  if (includeType && type && type !== "ALL") { conditions.push("st.transaction_type = ?"); params.push(type); }
+  if (startDate) { conditions.push("st.created_at >= ?"); params.push(startDate); }
+  if (endDate) { conditions.push("st.created_at < DATE_ADD(?, INTERVAL 1 DAY)"); params.push(endDate); }
+  if (search) { conditions.push("(p.name LIKE ? OR p.sku LIKE ?)"); params.push(`%${search}%`, `%${search}%`); }
+  if (userId) { conditions.push("st.user_id = ?"); params.push(Number(userId)); }
+  return { sql: conditions.length ? `WHERE ${conditions.join(" AND ")}` : "", params };
+}
 
-  if (product_id) {
-    conditions.push("st.product_id = ?");
-    params.push(Number(product_id));
+async function getStockHistoryReport(filters) {
+  if (filters.startDate && filters.endDate && filters.startDate > filters.endDate) {
+    throw createError("Start date cannot be later than end date.", 400);
   }
-
-  if (type) {
-    conditions.push("st.transaction_type = ?");
-    params.push(type);
-  }
-
-  if (from) {
-    conditions.push("st.created_at >= ?");
-    params.push(from);
-  }
-
-  if (to) {
-    conditions.push("st.created_at < DATE_ADD(?, INTERVAL 1 DAY)");
-    params.push(to);
-  }
-
-  const whereClause = conditions.length
-    ? `WHERE ${conditions.join(" AND ")}`
-    : "";
-
-  const [countRows] = await pool.execute(
-    `SELECT COUNT(*) AS total
-     FROM stock_transactions st
-     ${whereClause}`,
-    params,
+  const page = Number(filters.page || 1);
+  const limit = Number(filters.limit || 20);
+  const selected = buildHistoryConditions(filters, true);
+  // Summary cards keep each movement type measurable even when the table is filtered by one type.
+  const summaryFilter = buildHistoryConditions(filters, false);
+  const [[summary]] = await pool.execute(
+    `SELECT COALESCE(SUM(CASE WHEN st.transaction_type = 'IN' THEN 1 ELSE 0 END), 0) AS stock_in_transactions,
+      COALESCE(SUM(CASE WHEN st.transaction_type = 'OUT' THEN 1 ELSE 0 END), 0) AS stock_out_transactions,
+      COALESCE(SUM(CASE WHEN st.transaction_type = 'IN' THEN GREATEST(st.quantity_change, 0) ELSE 0 END), 0) AS units_received,
+      COALESCE(SUM(CASE WHEN st.transaction_type = 'OUT' THEN ABS(st.quantity_change) ELSE 0 END), 0) AS units_dispatched
+     FROM stock_transactions st INNER JOIN products p ON p.id = st.product_id INNER JOIN users u ON u.id = st.user_id ${summaryFilter.sql}`,
+    summaryFilter.params,
   );
-
-  const total = Number(countRows[0].total);
-  const offset = (Number(page) - 1) * Number(limit);
-
+  const [[countRow]] = await pool.execute(
+    `SELECT COUNT(*) AS total FROM stock_transactions st INNER JOIN products p ON p.id = st.product_id INNER JOIN users u ON u.id = st.user_id ${selected.sql}`,
+    selected.params,
+  );
+  const total = Number(countRow.total);
   const [transactions] = await pool.execute(
-    `SELECT
-      st.id,
-      st.product_id,
-      p.NAME AS product_name,
-      p.sku,
-      st.user_id,
-      u.NAME AS user_name,
-      st.transaction_type,
-      st.quantity_change,
-      st.previous_quantity,
-      st.new_quantity,
-      st.notes,
-      st.created_at
-     FROM stock_transactions st
-     INNER JOIN products p ON p.id = st.product_id
-     INNER JOIN users u ON u.id = st.user_id
-     ${whereClause}
-     ORDER BY st.created_at DESC, st.id DESC
-     LIMIT ? OFFSET ?`,
-    [...params, Number(limit), offset],
+    `SELECT st.id, st.created_at, st.product_id, p.name AS product_name, p.sku,
+      st.transaction_type, st.quantity_change, st.previous_quantity, st.new_quantity,
+      st.user_id, u.name AS user_name, st.notes
+     FROM stock_transactions st INNER JOIN products p ON p.id = st.product_id INNER JOIN users u ON u.id = st.user_id
+     ${selected.sql} ORDER BY st.created_at DESC, st.id DESC LIMIT ? OFFSET ?`,
+    [...selected.params, limit, (page - 1) * limit],
   );
-
   return {
-    transactions,
-    pagination: {
-      total,
-      page: Number(page),
-      limit: Number(limit),
-      totalPages: Math.ceil(total / Number(limit)),
+    summary: {
+      totalStockInTransactions: Number(summary.stock_in_transactions),
+      totalStockOutTransactions: Number(summary.stock_out_transactions),
+      totalUnitsReceived: Number(summary.units_received),
+      totalUnitsDispatched: Number(summary.units_dispatched),
     },
+    transactions,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
   };
 }
 
 function escapeCsvCell(value) {
   let text = value === null || value === undefined ? "" : String(value);
-
-  // Prevent spreadsheet formula injection from text values.
-  if (/^[\u0000-\u0020]*[=+\-@]/.test(text)) {
-    text = `'${text}`;
-  }
-
+  if (/^[\u0000-\u0020]*[=+@-]/.test(text)) text = `'${text}`;
   return `"${text.replace(/"/g, '""')}"`;
 }
 
-function generateCurrentStockCsv(products) {
-  const headers = [
-    "Product ID",
-    "Product Name",
-    "SKU",
-    "Category",
-    "Supplier",
-    "Purchase Price",
-    "Selling Price",
-    "Quantity",
-    "Minimum Stock",
-    "Inventory Cost",
-    "Potential Revenue",
-  ];
-
-  const rows = products.map((product) => [
-    product.id,
-    product.name,
-    product.sku,
-    product.category_name,
-    product.supplier_name,
-    product.purchase_price,
-    product.selling_price,
-    product.quantity,
-    product.min_stock,
-    product.inventory_cost,
-    product.potential_revenue,
-  ]);
-
-  return [headers, ...rows]
-    .map((row) => row.map(escapeCsvCell).join(","))
-    .join("\r\n");
+function generateProductsCsv(products) {
+  const rows = [["Product ID", "Product Name", "SKU", "Category", "Supplier", "Purchase Price", "Selling Price", "Quantity", "Minimum Stock", "Status"],
+    ...products.map((p) => [p.id, p.name, p.sku, p.category_name, p.supplier_name, p.purchase_price, p.selling_price, p.quantity, p.min_stock, p.status])];
+  return rows.map((row) => row.map(escapeCsvCell).join(",")).join("\r\n");
 }
 
-module.exports = {
-  getCurrentStockReport,
-  getCurrentStockForExport,
-  getTransactionReport,
-  generateCurrentStockCsv,
-};
+module.exports = { getCurrentStockReport, getCurrentStockForExport, getStockHistoryReport, generateProductsCsv };

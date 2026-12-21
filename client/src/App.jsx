@@ -13,6 +13,8 @@ import SuppliersPage from "./pages/SuppliersPage";
 import AddSupplierPage from "./pages/AddSupplierPage";
 import EditSupplierPage from "./pages/EditSupplierPage";
 import SupplierDetailsPage from "./pages/SupplierDetailsPage";
+import StockOperationsPage from "./pages/StockOperationsPage";
+import ReportsPage from "./pages/ReportsPage";
 
 function UnauthorizedPage() {
   return (
@@ -58,15 +60,7 @@ function AppRoutes() {
           <Route path="/suppliers/:id/edit" element={<EditSupplierPage />} />
           <Route path="/suppliers/:id" element={<SupplierDetailsPage />} />
 
-          <Route
-            path="/stock/operations"
-            element={
-              <PlaceholderPage
-                title="Stock Operations"
-                description="Manage stock movements and adjustments."
-              />
-            }
-          />
+          <Route path="/stock/operations" element={<StockOperationsPage />} />
           <Route
             path="/stock/transactions"
             element={
@@ -86,15 +80,7 @@ function AppRoutes() {
             }
           />
 
-          <Route
-            path="/reports"
-            element={
-              <PlaceholderPage
-                title="Reports"
-                description="Explore inventory reports."
-              />
-            }
-          />
+          <Route path="/reports" element={<ReportsPage />} />
 
           <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
             <Route

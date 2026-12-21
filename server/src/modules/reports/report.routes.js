@@ -1,45 +1,13 @@
 const express = require("express");
-
-const {
-  getCurrentStockReport,
-  getTransactionReport,
-  exportCurrentStock,
-} = require("./report.controller");
-
-const {
-  currentStockValidation,
-  transactionReportValidation,
-} = require("./report.validation");
-
+const { getCurrentStockReport, getStockHistoryReport, exportProducts } = require("./report.controller");
+const { currentStockValidation, stockHistoryValidation, exportValidation } = require("./report.validation");
 const authenticate = require("../../middleware/auth.middleware");
 const validateRequest = require("../../middleware/validate.middleware");
 
 const router = express.Router();
-
 router.use(authenticate);
-
-// GET /api/reports/current-stock
-router.get(
-  "/current-stock",
-  currentStockValidation,
-  validateRequest,
-  getCurrentStockReport,
-);
-
-// GET /api/reports/transactions
-router.get(
-  "/transactions",
-  transactionReportValidation,
-  validateRequest,
-  getTransactionReport,
-);
-
-// GET /api/reports/export
-router.get(
-  "/export",
-  currentStockValidation,
-  validateRequest,
-  exportCurrentStock,
-);
+router.get("/current-stock", currentStockValidation, validateRequest, getCurrentStockReport);
+router.get("/stock-history", stockHistoryValidation, validateRequest, getStockHistoryReport);
+router.get("/export/products", exportValidation, validateRequest, exportProducts);
 
 module.exports = router;
