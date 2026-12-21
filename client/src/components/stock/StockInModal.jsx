@@ -6,12 +6,12 @@ import { stockIn } from "../../services/stockService";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
-export default function StockInModal({ onClose, onSuccess }) {
+export default function StockInModal({ onClose, onSuccess, initialProductId = "" }) {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
 
-  const [productId, setProductId] = useState("");
+  const [productId, setProductId] = useState(initialProductId ? String(initialProductId) : "");
   const [quantity, setQuantity] = useState("");
   const [notes, setNotes] = useState("");
 

@@ -20,6 +20,13 @@ const lowStockValidation = [
     .toInt(),
 ];
 
+const alertListValidation = [
+  ...lowStockValidation,
+  query("status").optional().isIn(["ALL", "LOW_STOCK", "OUT_OF_STOCK"]).withMessage("Invalid alert status."),
+  query("sort").optional().isIn(["severity", "name"]).withMessage("Sort must be severity or name."),
+];
+
 module.exports = {
   lowStockValidation,
+  alertListValidation,
 };

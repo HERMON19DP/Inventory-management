@@ -13,6 +13,18 @@ async function getLowStockProducts(req, res, next) {
   }
 }
 
+async function getAlerts(req, res, next) {
+  try { res.status(200).json({ success: true, data: await alertService.getAlerts(req.query) }); }
+  catch (error) { next(error); }
+}
+
+async function getAlertSummary(req, res, next) {
+  try { res.status(200).json({ success: true, data: await alertService.getAlertSummary() }); }
+  catch (error) { next(error); }
+}
+
 module.exports = {
   getLowStockProducts,
+  getAlerts,
+  getAlertSummary,
 };

@@ -34,11 +34,14 @@ export default function StockOperationsPage() {
   const [showStockInModal, setShowStockInModal] = useState(false);
   const [showStockOutModal, setShowStockOutModal] = useState(false);
   const [showAdjustmentModal, setShowAdjustmentModal] = useState(false);
+  const [restockProductId, setRestockProductId] = useState("");
 
   useEffect(() => {
     const operation = location.state?.operation;
+    const productId = location.state?.productId;
     if (operation === "stock-in") setShowStockInModal(true);
     if (operation === "stock-out") setShowStockOutModal(true);
+    if (operation === "stock-in" && productId) setRestockProductId(String(productId));
     if (operation === "stock-in" || operation === "stock-out") {
       navigate(location.pathname, { replace: true, state: null });
     }
@@ -122,6 +125,7 @@ export default function StockOperationsPage() {
   function refreshInventory() {
     setStatsRetry((count) => count + 1);
     setHistoryRetry((count) => count + 1);
+    window.dispatchEvent(new Event("stockflow:stock-updated"));
   }
 
   return (
@@ -274,6 +278,7 @@ export default function StockOperationsPage() {
       {/* Stock In modal */}
       {showStockInModal && (
         <StockInModal
+          initialProductId={restockProductId}
           onClose={() => setShowStockInModal(false)}
           onSuccess={() => {
             setShowStockInModal(false);

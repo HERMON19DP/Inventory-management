@@ -1,68 +1,53 @@
 const pool = require("../../config/db");
 
-async function getLowStockProducts(filters) {
-  const { search, page = 1, limit = 10 } = filters;
-
+function alertConditions({ search, status = "ALL" }) {
   const conditions = ["p.is_active = TRUE", "p.quantity <= p.min_stock"];
-
   const params = [];
+  if (status === "LOW_STOCK") conditions.push("p.quantity > 0");
+  if (status === "OUT_OF_STOCK") conditions.push("p.quantity = 0");
+  if (search) { conditions.push("(p.name LIKE ? OR p.sku LIKE ?)"); params.push(`%${search}%`, `%${search}%`); }
+  return { where: conditions.join(" AND "), params };
+}
 
-  if (search) {
-    conditions.push("(p.NAME LIKE ? OR p.sku LIKE ?)");
-    params.push(`%${search}%`, `%${search}%`);
-  }
+async function getAlertSummary() {
+  const [rows] = await pool.execute(`SELECT
+    COALESCE(SUM(CASE WHEN is_active = TRUE AND quantity > 0 AND quantity <= min_stock THEN 1 ELSE 0 END), 0) AS low_stock,
+    COALESCE(SUM(CASE WHEN is_active = TRUE AND quantity = 0 THEN 1 ELSE 0 END), 0) AS out_of_stock
+    FROM products`);
+  const lowStock = Number(rows[0].low_stock);
+  const outOfStock = Number(rows[0].out_of_stock);
+  return { totalAlerts: lowStock + outOfStock, lowStock, outOfStock };
+}
 
-  const whereClause = conditions.join(" AND ");
+async function getAlerts(filters) {
+  const page = Number(filters.page || 1);
+  const limit = Number(filters.limit || 10);
+  const { where, params } = alertConditions(filters);
+  const [[count]] = await pool.execute(`SELECT COUNT(*) AS total FROM products p WHERE ${where}`, params);
+  const sort = filters.sort === "name" ? "p.name ASC, p.id ASC" : "CASE WHEN p.quantity = 0 THEN 0 ELSE 1 END, (p.min_stock - p.quantity) DESC, p.name ASC, p.id ASC";
+  const [alerts] = await pool.execute(`SELECT p.id AS productId, p.name, p.sku,
+    c.name AS category, p.quantity, p.min_stock AS minimumStock,
+    (p.min_stock - p.quantity) AS shortage,
+    CASE WHEN p.quantity = 0 THEN 'OUT_OF_STOCK' ELSE 'LOW_STOCK' END AS status
+    FROM products p INNER JOIN categories c ON c.id = p.category_id
+    WHERE ${where} ORDER BY ${sort} LIMIT ? OFFSET ?`, [...params, limit, (page - 1) * limit]);
+  const totalRecords = Number(count.total);
+  return { alerts, pagination: { currentPage: page, totalPages: Math.ceil(totalRecords / limit), totalRecords, limit } };
+}
 
-  const [countRows] = await pool.execute(
-    `SELECT COUNT(*) AS total
-     FROM products p
-     WHERE ${whereClause}`,
-    params,
-  );
-
-  const total = Number(countRows[0].total);
-  const offset = (Number(page) - 1) * Number(limit);
-
-  const [products] = await pool.execute(
-    `SELECT
-      p.id,
-      p.NAME AS name,
-      p.sku,
-      p.quantity,
-      p.min_stock,
-      (p.min_stock - p.quantity) AS shortage,
-      p.category_id,
-      c.name AS category_name,
-      p.supplier_id,
-      s.name AS supplier_name,
-      CASE
-        WHEN p.quantity = 0 THEN 'OUT_OF_STOCK'
-        ELSE 'LOW_STOCK'
-      END AS alert_type
-     FROM products p
-     INNER JOIN categories c ON c.id = p.category_id
-     INNER JOIN suppliers s ON s.id = p.supplier_id
-     WHERE ${whereClause}
-     ORDER BY
-       CASE WHEN p.quantity = 0 THEN 0 ELSE 1 END,
-       (p.min_stock - p.quantity) DESC,
-       p.NAME ASC
-     LIMIT ? OFFSET ?`,
-    [...params, Number(limit), offset],
-  );
-
+async function getLowStockProducts(filters) {
+  const result = await getAlerts({ ...filters, status: "ALL" });
   return {
-    products,
-    pagination: {
-      total,
-      page: Number(page),
-      limit: Number(limit),
-      totalPages: Math.ceil(total / Number(limit)),
-    },
+    products: result.alerts.map((alert) => ({
+      id: alert.productId,
+      name: alert.name,
+      sku: alert.sku,
+      quantity: alert.quantity,
+      min_stock: alert.minimumStock,
+      alert_type: alert.status,
+    })),
+    pagination: result.pagination,
   };
 }
 
-module.exports = {
-  getLowStockProducts,
-};
+module.exports = { getAlertSummary, getAlerts, getLowStockProducts };

@@ -17,6 +17,7 @@ import StockOperationsPage from "./pages/StockOperationsPage";
 import ReportsPage from "./pages/ReportsPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import CategoryDetailsPage from "./pages/CategoryDetailsPage";
+import StockAlertsPage from "./pages/StockAlertsPage";
 
 function UnauthorizedPage() {
   return (
@@ -65,15 +66,7 @@ function AppRoutes() {
               />
             }
           />
-          <Route
-            path="/stock/alerts"
-            element={
-              <PlaceholderPage
-                title="Stock Alerts"
-                description="Monitor low and out-of-stock products."
-              />
-            }
-          />
+          <Route path="/stock/alerts" element={<StockAlertsPage />} />
 
           <Route path="/reports" element={<ReportsPage />} />
 
