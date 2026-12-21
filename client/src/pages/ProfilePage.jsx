@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, CircleUserRound, LoaderCircle, Mail, Pencil, ShieldCheck, X } from "lucide-react";
 import toast from "react-hot-toast";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import api, { updateProfile } from "../services/api";
 
 function formatDate(value) {
@@ -24,12 +24,20 @@ export default function ProfilePage() {
   useEffect(() => {
     if (user?.created_at !== undefined && user?.is_active !== undefined) return;
     let cancelled = false;
-    setLoading(true);
-    api.get("/auth/me").then((response) => { if (!cancelled) updateUser(response.data.data.user); }).catch((error) => { toast.error(error.response?.data?.message || "Unable to load account information."); }).finally(() => { if (!cancelled) setLoading(false); });
+    async function fetchProfile() {
+      setLoading(true);
+      try {
+        const response = await api.get("/auth/me");
+        if (!cancelled) updateUser(response.data.data.user);
+      } catch (error) {
+        if (!cancelled) toast.error(error.response?.data?.message || "Unable to load account information.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    fetchProfile();
     return () => { cancelled = true; };
   }, [user?.created_at, user?.is_active, updateUser]);
-
-  useEffect(() => { setName(user?.name || ""); }, [user?.name]);
 
   async function save(event) {
     event.preventDefault();
@@ -39,6 +47,7 @@ export default function ProfilePage() {
     try {
       const updated = await updateProfile({ name: cleanName });
       updateUser(updated);
+      setName(updated.name || cleanName);
       setEditing(false);
       toast.success("Profile updated successfully.");
     } catch (error) {

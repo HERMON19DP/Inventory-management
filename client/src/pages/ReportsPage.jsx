@@ -52,8 +52,42 @@ export default function ReportsPage() {
   useEffect(() => { let cancelled = false; Promise.all([getCategories({ page: 1, limit: 100 }), getSuppliers({ page: 1, limit: 100 })]).then(([c, s]) => { if (!cancelled) { setCategories(c.categories || []); setSuppliers(s.suppliers || []); } }).catch(() => {}).finally(() => {}); return () => { cancelled = true; }; }, []);
 
   const productParams = useMemo(() => ({ search: debouncedSearch || undefined, categoryId: categoryId || undefined, supplierId: supplierId || undefined, status: status || undefined }), [debouncedSearch, categoryId, supplierId, status]);
-  useEffect(() => { if (tab !== "stock" && tab !== "export") return; let cancelled = false; setStockLoading(true); setStockError(""); getCurrentStockReport({ ...productParams, page, limit: 10 }).then((data) => { if (!cancelled) setStockData(data); }).catch((error) => { if (!cancelled) setStockError(error.response?.data?.message || "Unable to load current stock report."); }).finally(() => { if (!cancelled) setStockLoading(false); }); return () => { cancelled = true; }; }, [tab, productParams, page, retry]);
-  useEffect(() => { if (tab !== "history") return; let cancelled = false; setHistoryLoading(true); setHistoryError(""); getStockHistoryReport({ type, startDate: startDate || undefined, endDate: endDate || undefined, search: debouncedSearch || undefined, page, limit: 10 }).then((data) => { if (!cancelled) setHistoryData(data); }).catch((error) => { if (!cancelled) setHistoryError(error.response?.data?.message || "Unable to load stock history report."); }).finally(() => { if (!cancelled) setHistoryLoading(false); }); return () => { cancelled = true; }; }, [tab, type, startDate, endDate, debouncedSearch, page, retry]);
+  useEffect(() => {
+    if (tab !== "stock" && tab !== "export") return;
+    let cancelled = false;
+    async function fetchStockReport() {
+      setStockLoading(true);
+      setStockError("");
+      try {
+        const data = await getCurrentStockReport({ ...productParams, page, limit: 10 });
+        if (!cancelled) setStockData(data);
+      } catch (error) {
+        if (!cancelled) setStockError(error.response?.data?.message || "Unable to load current stock report.");
+      } finally {
+        if (!cancelled) setStockLoading(false);
+      }
+    }
+    fetchStockReport();
+    return () => { cancelled = true; };
+  }, [tab, productParams, page, retry]);
+  useEffect(() => {
+    if (tab !== "history") return;
+    let cancelled = false;
+    async function fetchHistoryReport() {
+      setHistoryLoading(true);
+      setHistoryError("");
+      try {
+        const data = await getStockHistoryReport({ type, startDate: startDate || undefined, endDate: endDate || undefined, search: debouncedSearch || undefined, page, limit: 10 });
+        if (!cancelled) setHistoryData(data);
+      } catch (error) {
+        if (!cancelled) setHistoryError(error.response?.data?.message || "Unable to load stock history report.");
+      } finally {
+        if (!cancelled) setHistoryLoading(false);
+      }
+    }
+    fetchHistoryReport();
+    return () => { cancelled = true; };
+  }, [tab, type, startDate, endDate, debouncedSearch, page, retry]);
 
   function resetProductFilters() { setSearch(""); setDebouncedSearch(""); setCategoryId(""); setSupplierId(""); setStatus(""); setPage(1); }
   function changeProductFilter(setter, value) { setter(value); setPage(1); }

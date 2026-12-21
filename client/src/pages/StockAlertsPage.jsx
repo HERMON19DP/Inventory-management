@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { AlertTriangle, ArrowDownToLine, ChevronLeft, ChevronRight, CircleX, LoaderCircle, PackageX, RefreshCw, Search } from "lucide-react";
+import { AlertTriangle, ArrowDownToLine, ChevronLeft, ChevronRight, CircleX, PackageX, RefreshCw, Search } from "lucide-react";
 import StatCard from "../components/dashboard/StatCard";
 import { getAlerts, getAlertSummary } from "../services/alertService";
 
@@ -26,17 +26,39 @@ export default function StockAlertsPage() {
   useEffect(() => { const timer = setTimeout(() => { setQuery(search.trim()); setPage(1); }, 350); return () => clearTimeout(timer); }, [search]);
   useEffect(() => {
     let cancelled = false;
-    setLoading(true); setError("");
-    getAlerts({ status, search: query || undefined, page, limit: 10 })
-      .then((data) => { if (!cancelled) { setAlerts(data.alerts || []); setPagination(data.pagination || initialPagination); } })
-      .catch((err) => { if (!cancelled) setError(err.response?.data?.message || "Unable to load stock alerts."); })
-      .finally(() => { if (!cancelled) setLoading(false); });
+    async function fetchAlerts() {
+      setLoading(true);
+      setError("");
+      try {
+        const data = await getAlerts({ status, search: query || undefined, page, limit: 10 });
+        if (!cancelled) {
+          setAlerts(data.alerts || []);
+          setPagination(data.pagination || initialPagination);
+        }
+      } catch (err) {
+        if (!cancelled) setError(err.response?.data?.message || "Unable to load stock alerts.");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    fetchAlerts();
     return () => { cancelled = true; };
   }, [status, query, page, retry]);
   useEffect(() => {
     let cancelled = false;
-    setSummaryLoading(true); setSummaryError("");
-    getAlertSummary().then((data) => { if (!cancelled) setSummary(data); }).catch((err) => { if (!cancelled) setSummaryError(err.response?.data?.message || "Unable to load alert summary."); }).finally(() => { if (!cancelled) setSummaryLoading(false); });
+    async function fetchSummary() {
+      setSummaryLoading(true);
+      setSummaryError("");
+      try {
+        const data = await getAlertSummary();
+        if (!cancelled) setSummary(data);
+      } catch (err) {
+        if (!cancelled) setSummaryError(err.response?.data?.message || "Unable to load alert summary.");
+      } finally {
+        if (!cancelled) setSummaryLoading(false);
+      }
+    }
+    fetchSummary();
     return () => { cancelled = true; };
   }, [retry]);
   useEffect(() => {

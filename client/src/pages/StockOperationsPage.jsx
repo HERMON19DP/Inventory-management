@@ -17,7 +17,7 @@ import StockOutModal from "../components/stock/StockOutModal";
 import StockAdjustmentModal from "../components/stock/StockAdjustmentModal";
 
 import { getDashboardStats } from "../services/dashboardService";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import StockHistoryTable from "../components/stock/StockHistoryTable";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
@@ -34,21 +34,31 @@ export default function StockOperationsPage() {
   const [showStockInModal, setShowStockInModal] = useState(false);
   const [showStockOutModal, setShowStockOutModal] = useState(false);
   const [showAdjustmentModal, setShowAdjustmentModal] = useState(false);
-  const [restockProductId, setRestockProductId] = useState("");
-
-  useEffect(() => {
-    const operation = location.state?.operation;
-    const productId = location.state?.productId;
-    if (operation === "stock-in") setShowStockInModal(true);
-    if (operation === "stock-out") setShowStockOutModal(true);
-    if (operation === "stock-in" && productId) setRestockProductId(String(productId));
-    if (operation === "stock-in" || operation === "stock-out") {
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, [location.pathname, location.state, navigate]);
+  const routeOperation = location.state?.operation;
+  const stockInModalOpen = showStockInModal || routeOperation === "stock-in";
+  const stockOutModalOpen = showStockOutModal || routeOperation === "stock-out";
+  const activeRestockProductId = routeOperation === "stock-in" && location.state?.productId
+    ? String(location.state.productId)
+    : "";
 
   const { user } = useAuth();
   const isAdmin = user?.role?.toLowerCase() === "admin";
+
+  function clearNavigationOperation() {
+    if (routeOperation === "stock-in" || routeOperation === "stock-out") {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }
+
+  function closeStockInModal() {
+    setShowStockInModal(false);
+    clearNavigationOperation();
+  }
+
+  function closeStockOutModal() {
+    setShowStockOutModal(false);
+    clearNavigationOperation();
+  }
 
   // Fetch inventory overview statistics.
   useEffect(() => {
@@ -276,23 +286,23 @@ export default function StockOperationsPage() {
       <StockHistoryTable refreshKey={historyRetry} />
 
       {/* Stock In modal */}
-      {showStockInModal && (
+      {stockInModalOpen && (
         <StockInModal
-          initialProductId={restockProductId}
-          onClose={() => setShowStockInModal(false)}
+          initialProductId={activeRestockProductId}
+          onClose={closeStockInModal}
           onSuccess={() => {
-            setShowStockInModal(false);
+            closeStockInModal();
             refreshInventory();
           }}
         />
       )}
 
       {/* Stock Out modal */}
-      {showStockOutModal && (
+      {stockOutModalOpen && (
         <StockOutModal
-          onClose={() => setShowStockOutModal(false)}
+          onClose={closeStockOutModal}
           onSuccess={() => {
-            setShowStockOutModal(false);
+            closeStockOutModal();
             refreshInventory();
           }}
         />

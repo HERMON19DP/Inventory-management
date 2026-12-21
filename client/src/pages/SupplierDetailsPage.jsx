@@ -21,7 +21,7 @@ import {
 
 import { getSupplierById } from "../services/supplierService";
 import { getSupplierProducts } from "../services/productService";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { getStockHistory } from "../services/stockService";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal, History, ChevronLeft, ChevronRight, LoaderCircle, Search, RotateCcw, Eye, X } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, SlidersHorizontal, History, ChevronLeft, ChevronRight, Search, RotateCcw, Eye, X } from "lucide-react";
 import { getStockHistory } from "../../services/stockService";
 import { getSuppliers } from "../../services/supplierService";
 

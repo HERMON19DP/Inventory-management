@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { LoaderCircle, Tags, X } from "lucide-react";
 import toast from "react-hot-toast";
 import { createCategory, updateCategory } from "../../services/categoryService";
@@ -9,12 +9,6 @@ export default function CategoryFormModal({ category, onClose, onSuccess }) {
   const [description, setDescription] = useState(category?.description || "");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    setName(category?.name || "");
-    setDescription(category?.description || "");
-    setError("");
-  }, [category]);
 
   async function handleSubmit(event) {
     event.preventDefault();

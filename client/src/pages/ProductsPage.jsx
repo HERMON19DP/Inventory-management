@@ -12,7 +12,6 @@ import {
   Plus,
   Pencil,
   Trash2,
-  LoaderCircle,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
@@ -21,7 +20,7 @@ import { getDashboardStats } from "../services/dashboardService";
 import { getProducts, deactivateProduct } from "../services/productService";
 import { getCategories } from "../services/categoryService";
 import { getSuppliers } from "../services/supplierService";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import DeactivateProductDialog from "../components/products/DeactivateProductDialog";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");

@@ -14,10 +14,10 @@ import {
   Plus,
   Pencil,
 } from "lucide-react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import StatCard from "../components/dashboard/StatCard";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import {
   getSuppliers,
   getSupplierStats,
@@ -73,18 +73,7 @@ export default function SuppliersPage() {
   const { user } = useAuth();
   const isAdmin = user?.role?.toLowerCase() === "admin";
 
-  const location = useLocation();
-  const navigate = useNavigate();
-
-  const successMessage = location.state?.successMessage;
   const [deactivatingSupplierId, setDeactivatingSupplierId] = useState(null);
-
-  function dismissSuccessMessage() {
-    navigate(location.pathname, {
-      replace: true,
-      state: null,
-    });
-  }
 
   // Debounce supplier search.
   useEffect(() => {

@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { Boxes, Eye, EyeOff, LockKeyhole } from "lucide-react";
 import toast from "react-hot-toast";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 export default function LoginPage() {
   const { login, user, loading } = useAuth();

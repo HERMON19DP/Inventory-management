@@ -16,7 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { deactivateProduct, getProductById } from "../services/productService";
 import DeactivateProductDialog from "../components/products/DeactivateProductDialog";
 
