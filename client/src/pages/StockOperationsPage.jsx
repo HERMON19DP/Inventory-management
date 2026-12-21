@@ -132,7 +132,7 @@ export default function StockOperationsPage() {
     <div className="space-y-7">
       {/* Page heading */}
       <section>
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+        <h2 className="page-title">
           Stock Operations
         </h2>
 

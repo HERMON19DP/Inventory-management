@@ -7,8 +7,6 @@ import {
   ArrowLeftRight,
   AlertTriangle,
   ChartNoAxesCombined,
-  Users,
-  Settings,
   X,
   Boxes,
 } from "lucide-react";
@@ -42,14 +40,6 @@ const navigation = [
   {
     label: "Insights",
     items: [{ name: "Reports", path: "/reports", icon: ChartNoAxesCombined }],
-  },
-  {
-    label: "Administration",
-    adminOnly: true,
-    items: [
-      { name: "User Management", path: "/users", icon: Users },
-      { name: "Settings", path: "/settings", icon: Settings },
-    ],
   },
 ];
 

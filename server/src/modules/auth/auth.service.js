@@ -141,8 +141,23 @@ async function registerStaffUser({ name, email, password }) {
   };
 }
 
+async function updateCurrentUserName(userId, name) {
+  await pool.execute("UPDATE users SET NAME = ? WHERE id = ? AND is_active = TRUE", [name, userId]);
+  const [users] = await pool.execute(
+    "SELECT id, NAME AS name, email, role, is_active, created_at FROM users WHERE id = ? AND is_active = TRUE LIMIT 1",
+    [userId],
+  );
+  if (!users.length) {
+    const error = new Error("Account is unavailable.");
+    error.statusCode = 404;
+    throw error;
+  }
+  return users[0];
+}
+
 module.exports = {
   loginUser,
   refreshUserTokens,
   registerStaffUser,
+  updateCurrentUserName,
 };

@@ -30,7 +30,7 @@ export default function DeactivateProductDialog({
 
         <h3
           id="deactivate-product-title"
-          className="mt-4 text-lg font-semibold text-slate-900"
+          className="mt-4 modal-title text-slate-900"
         >
           Deactivate product?
         </h3>

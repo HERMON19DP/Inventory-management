@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeft,
   Pencil,
@@ -13,10 +13,12 @@ import {
   CheckCircle2,
   CalendarDays,
   LoaderCircle,
+  Trash2,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
-import { getProductById } from "../services/productService";
+import { deactivateProduct, getProductById } from "../services/productService";
+import DeactivateProductDialog from "../components/products/DeactivateProductDialog";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
@@ -98,12 +100,30 @@ function MetricCard({ label, value, description, icon: Icon, iconClass }) {
 
 export default function ProductDetailsPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const isAdmin = user?.role?.toLowerCase() === "admin";
 
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [showDeactivateDialog, setShowDeactivateDialog] = useState(false);
+  const [deactivating, setDeactivating] = useState(false);
+  const [deactivationError, setDeactivationError] = useState("");
+
+  async function handleDeactivate() {
+    if (!product || deactivating) return;
+    setDeactivating(true);
+    setDeactivationError("");
+    try {
+      await deactivateProduct(product.id);
+      navigate("/products", { replace: true });
+    } catch (err) {
+      setDeactivationError(err.response?.data?.message || (err.response ? `Unable to deactivate this product (HTTP ${err.response.status}).` : "Unable to reach the server. Check your connection and try again."));
+    } finally {
+      setDeactivating(false);
+    }
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -187,7 +207,7 @@ export default function ProductDetailsPage() {
             Back to products
           </Link>
 
-          <h2 className="mt-3 text-xl font-semibold tracking-tight text-slate-900">
+          <h2 className="mt-3 page-title">
             Product Details
           </h2>
 
@@ -197,6 +217,7 @@ export default function ProductDetailsPage() {
         </div>
 
         {isAdmin && (
+          <div className="flex flex-wrap gap-2">
           <Link
             to={`/products/${product.id}/edit`}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
@@ -204,6 +225,8 @@ export default function ProductDetailsPage() {
             <Pencil size={16} />
             Edit Product
           </Link>
+          <button type="button" onClick={() => { setDeactivationError(""); setShowDeactivateDialog(true); }} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50"><Trash2 size={16} />Deactivate Product</button>
+          </div>
         )}
       </div>
 
@@ -352,6 +375,7 @@ export default function ProductDetailsPage() {
           />
         </div>
       </section>
+      <DeactivateProductDialog product={showDeactivateDialog ? product : null} loading={deactivating} error={deactivationError} onClose={() => { setShowDeactivateDialog(false); setDeactivationError(""); }} onConfirm={handleDeactivate} />
     </div>
   );
 }

@@ -3,6 +3,20 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --text-page-title: 1.75rem;
+  --text-page-title--line-height: 2.25rem;
+  --text-section-title: 1.375rem;
+  --text-section-title--line-height: 1.875rem;
+  --text-subsection-title: 1.125rem;
+  --text-subsection-title--line-height: 1.625rem;
+  --text-card-title: 1rem;
+  --text-card-description: 0.8125rem;
+  --text-table-header: 0.8125rem;
+  --text-table-content: 0.875rem;
+  --text-table-secondary: 0.75rem;
+  --text-modal-title: 1.25rem;
+  --text-kpi: 2rem;
+  --text-breadcrumb: 0.8125rem;
 
   --color-brand-50: #eff6ff;
   --color-brand-100: #dbeafe;
@@ -50,7 +64,38 @@ button:disabled {
 }
 
 @layer components {
+  .page-title { @apply text-page-title font-bold tracking-tight text-slate-900; }
+  .section-title { @apply text-section-title font-semibold tracking-tight text-slate-900; }
+  .subsection-title { @apply text-subsection-title font-semibold text-slate-900; }
+  .card-title { @apply text-card-title font-semibold; }
+  .card-description { @apply text-card-description font-normal; }
+  .table-header { @apply text-table-header font-semibold; }
+  .table-content { @apply text-table-content font-normal; }
+  .table-secondary { @apply text-table-secondary font-normal; }
+  .modal-title { @apply text-modal-title font-semibold; }
+  .kpi-value { @apply text-kpi font-bold tracking-tight; }
+  .breadcrumb { @apply text-breadcrumb font-normal; }
+  .page-description { @apply text-base font-normal; }
+  .form-label { @apply text-sm font-medium; }
+  .control-text { @apply text-sm font-normal; }
+  .action-text { @apply text-sm font-medium; }
+  .badge-text { @apply text-xs font-medium; }
+  .helper-text { @apply text-xs font-normal; }
   .form-input {
     @apply h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100;
   }
+}
+
+@layer base {
+  label { @apply text-sm font-medium; }
+  input, select, textarea { @apply text-sm font-normal; }
+  input::placeholder, textarea::placeholder { font-size: 0.8125rem; font-weight: 400; }
+  button { @apply text-sm font-medium; }
+  table tbody { @apply text-table-content; }
+  table tbody p.text-xs, table tbody span.text-xs { @apply text-table-secondary; }
+  nav a, nav button { @apply text-sm font-medium; }
+}
+
+@media (max-width: 639px) {
+  .page-title { font-size: 1.5rem; line-height: 2rem; }
 }

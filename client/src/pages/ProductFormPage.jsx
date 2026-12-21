@@ -280,7 +280,7 @@ export default function ProductFormPage() {
           Back to products
         </Link>
 
-        <h2 className="mt-4 text-xl font-semibold tracking-tight text-slate-900">
+        <h2 className="mt-4 page-title">
           {isEditMode ? "Edit Product" : "Add New Product"}
         </h2>
 

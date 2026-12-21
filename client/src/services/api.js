@@ -73,4 +73,9 @@ export function clearSession() {
   localStorage.removeItem("ims_refresh_token");
 }
 
+export async function updateProfile(data) {
+  const response = await api.patch("/auth/me", data);
+  return response.data.data.user;
+}
+
 export default api;

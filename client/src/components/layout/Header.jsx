@@ -1,4 +1,4 @@
-import { Menu, Bell, Search, LogOut } from "lucide-react";
+import { Menu, LogOut } from "lucide-react";
 import { useLocation, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import { useAuth } from "../../context/AuthContext";
@@ -36,7 +36,7 @@ export default function Header({ onMenuClick }) {
   }
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
       <div className="flex items-center gap-3">
         <button
           onClick={onMenuClick}
@@ -47,28 +47,13 @@ export default function Header({ onMenuClick }) {
         </button>
 
         <div>
-          <h1 className="text-lg font-semibold text-slate-900">{title}</h1>
-          <p className="hidden text-xs text-slate-500 sm:block">
+          <p className="breadcrumb text-slate-500">
             Inventory Management / {title}
           </p>
         </div>
       </div>
 
       <div className="flex items-center gap-3">
-        <button
-          aria-label="Search"
-          className="rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-        >
-          <Search size={19} />
-        </button>
-
-        <button
-          aria-label="Notifications"
-          className="relative rounded-lg p-2 text-slate-500 hover:bg-slate-100"
-        >
-          <Bell size={19} />
-        </button>
-
         <div className="hidden h-8 w-px bg-slate-200 sm:block" />
 
         <div className="hidden text-right sm:block">

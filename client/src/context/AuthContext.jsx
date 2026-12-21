@@ -56,6 +56,10 @@ export function AuthProvider({ children }) {
     }
   }
 
+  function updateUser(userData) {
+    setUser(userData);
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -64,6 +68,7 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user),
         login,
         logout,
+        updateUser,
       }}
     >
       {children}

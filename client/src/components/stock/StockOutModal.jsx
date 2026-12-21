@@ -109,7 +109,7 @@ export default function StockOutModal({ onClose, onSuccess }) {
             <div>
               <h2
                 id="stock-out-title"
-                className="text-lg font-semibold text-slate-900"
+                className="modal-title text-slate-900"
               >
                 Stock Out
               </h2>
@@ -179,7 +179,7 @@ export default function StockOutModal({ onClose, onSuccess }) {
                 <p className="text-xs font-medium text-slate-500">
                   Current Available Stock
                 </p>
-                <p className="mt-1 text-lg font-semibold text-slate-900">
+                <p className="mt-1 modal-title text-slate-900">
                   {numberFormatter.format(currentQuantity)}{" "}
                   <span className="text-sm font-normal text-slate-500">
                     units

@@ -6,11 +6,13 @@ const {
   refresh,
   logout,
   getCurrentUser,
+  updateCurrentUser,
 } = require("./auth.controller");
 
 const {
   loginValidation,
   registerValidation,
+  updateProfileValidation,
   refreshValidation,
 } = require("./auth.validation");
 
@@ -41,6 +43,7 @@ router.post("/logout", logout);
 
 // GET /api/auth/me
 router.get("/me", authenticate, getCurrentUser);
+router.patch("/me", authenticate, updateProfileValidation, validateRequest, updateCurrentUser);
 
 // Temporary admin authorization test.
 router.get(

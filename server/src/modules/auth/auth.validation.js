@@ -47,8 +47,18 @@ const registerValidation = [
     .withMessage("Password must be between 8 and 128 characters."),
 ];
 
+const updateProfileValidation = [
+  body("name")
+    .isString()
+    .withMessage("Name must be text.")
+    .trim()
+    .isLength({ min: 2, max: 100 })
+    .withMessage("Name must be between 2 and 100 characters."),
+];
+
 module.exports = {
   loginValidation,
   refreshValidation,
   registerValidation,
+  updateProfileValidation,
 };

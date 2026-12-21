@@ -47,7 +47,9 @@ async function authenticate(req, res, next) {
         id,
         NAME AS name,
         email,
-        role
+        role,
+        is_active,
+        created_at
       FROM users
       WHERE id = ? AND is_active = TRUE
       LIMIT 1`,

@@ -244,7 +244,7 @@ export default function SuppliersPage() {
     <div className="space-y-7">
       {/* Page heading */}
       <section>
-        <h2 className="text-xl font-semibold tracking-tight text-slate-900">
+        <h2 className="page-title">
           Supplier Management
         </h2>
 
@@ -395,7 +395,7 @@ export default function SuppliersPage() {
         {/* Supplier table */}
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-[1000px] text-left text-sm">
-            <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 table-header uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="px-5 py-3 font-semibold">Supplier</th>
                 <th className="px-5 py-3 font-semibold">Contact Information</th>

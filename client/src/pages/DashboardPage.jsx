@@ -135,14 +135,14 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Page heading */}
-      {/* <section>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
+      <section>
+        <h1 className="page-title">
           Dashboard
         </h1>
         <p className="mt-1 text-sm text-slate-500">
           Here's an overview of your inventory and stock activity.
         </p>
-      </section> */}
+      </section>
 
       {/* Quick actions */}
       <section>

@@ -10,9 +10,9 @@ export default function StatCard({
     <div className="rounded-xl border border-slate-200 bg-white p-5 transition hover:shadow-sm">
       <div className="flex items-start justify-between">
         <div>
-          <p className="text-sm font-medium text-slate-500">{title}</p>
+          <p className="card-title text-slate-500">{title}</p>
 
-          <p className="mt-3 text-2xl font-semibold tracking-tight text-slate-900">
+          <p className="kpi-value mt-3 text-slate-900 max-sm:text-[28px]">
             {value}
           </p>
         </div>
@@ -24,7 +24,7 @@ export default function StatCard({
         </div>
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">{description}</p>
+      <p className="card-description mt-3 text-slate-500">{description}</p>
     </div>
   );
 }

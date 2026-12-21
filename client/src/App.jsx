@@ -18,6 +18,7 @@ import ReportsPage from "./pages/ReportsPage";
 import CategoriesPage from "./pages/CategoriesPage";
 import CategoryDetailsPage from "./pages/CategoryDetailsPage";
 import StockAlertsPage from "./pages/StockAlertsPage";
+import ProfilePage from "./pages/ProfilePage";
 
 function UnauthorizedPage() {
   return (
@@ -62,36 +63,10 @@ function AppRoutes() {
 
           <Route path="/reports" element={<ReportsPage />} />
 
-          <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-            <Route
-              path="/users"
-              element={
-                <PlaceholderPage
-                  title="User Management"
-                  description="Manage staff accounts."
-                />
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <PlaceholderPage
-                  title="Settings"
-                  description="Manage application settings."
-                />
-              }
-            />
-          </Route>
+          <Route path="/users" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/settings" element={<Navigate to="/dashboard" replace />} />
 
-          <Route
-            path="/profile"
-            element={
-              <PlaceholderPage
-                title="My Profile"
-                description="Manage your account."
-              />
-            }
-          />
+          <Route path="/profile" element={<ProfilePage />} />
         </Route>
       </Route>
 
