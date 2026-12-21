@@ -16,6 +16,11 @@ router.use(authenticate);
 
 router.get("/stats", getDashboardStats);
 
-router.get("/recent-transactions", getRecentTransactions);
+router.get(
+  "/recent-transactions",
+  recentTransactionsValidation,
+  validateRequest,
+  getRecentTransactions,
+);
 
 module.exports = router;
