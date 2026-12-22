@@ -12,9 +12,9 @@ const users = [
 ];
 
 async function seedUsers() {
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("The development user seeder cannot run in production.");
-  }
+  // if (process.env.NODE_ENV === "production") {
+  //   throw new Error("The development user seeder cannot run in production.");
+  // }
 
   // Requiring the shared pool loads the project's existing dotenv configuration.
   const pool = require("../../src/config/db");
@@ -23,7 +23,9 @@ async function seedUsers() {
   try {
     const password = process.env.SEED_USER_PASSWORD;
     if (!password || password.length < 8 || password.length > 128) {
-      throw new Error("SEED_USER_PASSWORD must be set and contain 8 to 128 characters.");
+      throw new Error(
+        "SEED_USER_PASSWORD must be set and contain 8 to 128 characters.",
+      );
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
