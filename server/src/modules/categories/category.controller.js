@@ -17,7 +17,9 @@ async function getCategoryStats(req, res, next) {
   try {
     const stats = await categoryService.getCategoryStats();
     res.status(200).json({ success: true, data: { stats } });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 }
 
 async function getCategory(req, res, next) {
@@ -33,9 +35,18 @@ async function getCategory(req, res, next) {
 
 async function updateCategoryStatus(req, res, next) {
   try {
-    const category = await categoryService.updateCategoryStatus(req.params.id, req.body.is_active);
-    res.status(200).json({ success: true, message: "Category status updated successfully.", data: { category } });
-  } catch (error) { next(error); }
+    const category = await categoryService.updateCategoryStatus(
+      req.params.id,
+      req.body.is_active,
+    );
+    res.status(200).json({
+      success: true,
+      message: "Category status updated successfully.",
+      data: { category },
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 async function createCategory(req, res, next) {

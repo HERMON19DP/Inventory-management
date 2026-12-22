@@ -1,8 +1,15 @@
 const express = require("express");
 
-const { getLowStockProducts, getAlerts, getAlertSummary } = require("./alert.controller");
+const {
+  getLowStockProducts,
+  getAlerts,
+  getAlertSummary,
+} = require("./alert.controller");
 
-const { lowStockValidation, alertListValidation } = require("./alert.validation");
+const {
+  lowStockValidation,
+  alertListValidation,
+} = require("./alert.validation");
 
 const authenticate = require("../../middleware/auth.middleware");
 const validateRequest = require("../../middleware/validate.middleware");

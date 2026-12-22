@@ -203,7 +203,7 @@ async function getStockHistory(filters) {
   const total = Number(countRows[0].total);
   const offset = (Number(page) - 1) * Number(limit);
 
-  const [transactions] = await pool.execute(
+  const [transactions] = await pool.query(
     `SELECT
       st.id,
       st.product_id,

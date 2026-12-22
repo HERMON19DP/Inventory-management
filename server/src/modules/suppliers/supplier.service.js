@@ -60,7 +60,7 @@ async function getSuppliers(filters) {
   const total = Number(countRows[0].total);
   const offset = (Number(page) - 1) * Number(limit);
 
-  const [suppliers] = await pool.execute(
+  const [suppliers] = await pool.query(
     `SELECT
        s.id,
        s.name,

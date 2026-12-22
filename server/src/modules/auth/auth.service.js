@@ -142,7 +142,10 @@ async function registerStaffUser({ name, email, password }) {
 }
 
 async function updateCurrentUserName(userId, name) {
-  await pool.execute("UPDATE users SET NAME = ? WHERE id = ? AND is_active = TRUE", [name, userId]);
+  await pool.execute(
+    "UPDATE users SET NAME = ? WHERE id = ? AND is_active = TRUE",
+    [name, userId],
+  );
   const [users] = await pool.execute(
     "SELECT id, NAME AS name, email, role, is_active, created_at FROM users WHERE id = ? AND is_active = TRUE LIMIT 1",
     [userId],

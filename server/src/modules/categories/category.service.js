@@ -25,7 +25,10 @@ function buildCategoryConditions({ search, status = "active" }) {
     conditions.push("c.name LIKE ?");
     params.push(`%${search}%`);
   }
-  return { where: conditions.length ? `WHERE ${conditions.join(" AND ")}` : "", params };
+  return {
+    where: conditions.length ? `WHERE ${conditions.join(" AND ")}` : "",
+    params,
+  };
 }
 
 async function getCategoryStats() {
@@ -45,8 +48,11 @@ async function getCategories(filters) {
   const page = Number(filters.page || 1);
   const limit = Number(filters.limit || 10);
   const { where, params } = buildCategoryConditions({ search, status });
-  const [[countRow]] = await pool.execute(`SELECT COUNT(*) AS total FROM categories c ${where}`, params);
-  const [categories] = await pool.execute(
+  const [[countRow]] = await pool.execute(
+    `SELECT COUNT(*) AS total FROM categories c ${where}`,
+    params,
+  );
+  const [categories] = await pool.query(
     `SELECT c.id, c.name, c.description, c.is_active, c.created_at, c.updated_at,
       COUNT(CASE WHEN p.is_active = TRUE THEN p.id END) AS active_product_count
      FROM categories c LEFT JOIN products p ON p.category_id = c.id
@@ -54,11 +60,17 @@ async function getCategories(filters) {
     [...params, limit, (page - 1) * limit],
   );
   const total = Number(countRow.total);
-  return { categories, pagination: { total, page, limit, totalPages: Math.ceil(total / limit) } };
+  return {
+    categories,
+    pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
+  };
 }
 
 async function getCategoryDetails(id, filters = {}) {
-  const [categories] = await pool.execute(`${CATEGORY_SELECT} WHERE id = ? LIMIT 1`, [id]);
+  const [categories] = await pool.execute(
+    `${CATEGORY_SELECT} WHERE id = ? LIMIT 1`,
+    [id],
+  );
   if (!categories.length) throw createError("Category not found.", 404);
   const category = categories[0];
   const page = Number(filters.page || 1);
@@ -75,10 +87,14 @@ async function getCategoryDetails(id, filters = {}) {
     `SELECT COUNT(*) AS total_products,
       COALESCE(SUM(CASE WHEN p.is_active = TRUE THEN 1 ELSE 0 END), 0) AS active_products,
       COALESCE(SUM(CASE WHEN p.is_active = FALSE THEN 1 ELSE 0 END), 0) AS inactive_products
-     FROM products p WHERE p.category_id = ?`, [id],
+     FROM products p WHERE p.category_id = ?`,
+    [id],
   );
-  const [[countRow]] = await pool.execute(`SELECT COUNT(*) AS total FROM products p WHERE ${productWhere}`, productParams);
-  const [products] = await pool.execute(
+  const [[countRow]] = await pool.execute(
+    `SELECT COUNT(*) AS total FROM products p WHERE ${productWhere}`,
+    productParams,
+  );
+  const [products] = await pool.query(
     `SELECT p.id, p.name, p.sku, p.quantity, p.min_stock, p.is_active,
       p.supplier_id, s.name AS supplier_name
      FROM products p LEFT JOIN suppliers s ON s.id = p.supplier_id
@@ -88,39 +104,65 @@ async function getCategoryDetails(id, filters = {}) {
   const total = Number(countRow.total);
   return {
     category,
-    summary: { total_products: Number(summary.total_products), active_products: Number(summary.active_products), inactive_products: Number(summary.inactive_products) },
+    summary: {
+      total_products: Number(summary.total_products),
+      active_products: Number(summary.active_products),
+      inactive_products: Number(summary.inactive_products),
+    },
     products,
     pagination: { total, page, limit, totalPages: Math.ceil(total / limit) },
   };
 }
 
 async function getCategoryById(id) {
-  const [categories] = await pool.execute(`${CATEGORY_SELECT} WHERE id = ? LIMIT 1`, [id]);
+  const [categories] = await pool.execute(
+    `${CATEGORY_SELECT} WHERE id = ? LIMIT 1`,
+    [id],
+  );
   if (!categories.length) throw createError("Category not found.", 404);
   return categories[0];
 }
 
 async function createCategory(data) {
   try {
-    const [result] = await pool.execute("INSERT INTO categories (name, description) VALUES (?, ?)", [data.name, data.description || null]);
+    const [result] = await pool.execute(
+      "INSERT INTO categories (name, description) VALUES (?, ?)",
+      [data.name, data.description || null],
+    );
     return getCategoryById(result.insertId);
-  } catch (error) { throw handleDatabaseError(error); }
+  } catch (error) {
+    throw handleDatabaseError(error);
+  }
 }
 
 async function updateCategory(id, data) {
   try {
-    const [existing] = await pool.execute("SELECT id FROM categories WHERE id = ? LIMIT 1", [id]);
+    const [existing] = await pool.execute(
+      "SELECT id FROM categories WHERE id = ? LIMIT 1",
+      [id],
+    );
     if (!existing.length) throw createError("Category not found.", 404);
-    await pool.execute("UPDATE categories SET name = ?, description = ? WHERE id = ?", [data.name, data.description || null, id]);
+    await pool.execute(
+      "UPDATE categories SET name = ?, description = ? WHERE id = ?",
+      [data.name, data.description || null, id],
+    );
     return getCategoryById(id);
-  } catch (error) { throw handleDatabaseError(error); }
+  } catch (error) {
+    throw handleDatabaseError(error);
+  }
 }
 
 async function updateCategoryStatus(id, isActive) {
-  const [existing] = await pool.execute("SELECT id, is_active FROM categories WHERE id = ? LIMIT 1", [id]);
+  const [existing] = await pool.execute(
+    "SELECT id, is_active FROM categories WHERE id = ? LIMIT 1",
+    [id],
+  );
   if (!existing.length) throw createError("Category not found.", 404);
   if ((Number(existing[0].is_active) === 1) !== isActive) {
-    await pool.execute("UPDATE categories SET is_active = ? WHERE id = ?", [isActive, id]);
+    await pool.execute("UPDATE categories SET is_active = ? WHERE id = ?", [
+      isActive,
+      id,
+    ]);
   }
   return getCategoryById(id);
 }
@@ -129,4 +171,13 @@ async function deactivateCategory(id) {
   return updateCategoryStatus(id, false);
 }
 
-module.exports = { getCategories, getCategoryStats, getCategoryDetails, getCategoryById, createCategory, updateCategory, updateCategoryStatus, deactivateCategory };
+module.exports = {
+  getCategories,
+  getCategoryStats,
+  getCategoryDetails,
+  getCategoryById,
+  createCategory,
+  updateCategory,
+  updateCategoryStatus,
+  deactivateCategory,
+};

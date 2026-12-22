@@ -6,12 +6,18 @@ import { stockIn } from "../../services/stockService";
 
 const numberFormatter = new Intl.NumberFormat("en-IN");
 
-export default function StockInModal({ onClose, onSuccess, initialProductId = "" }) {
+export default function StockInModal({
+  onClose,
+  onSuccess,
+  initialProductId = "",
+}) {
   const [products, setProducts] = useState([]);
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState("");
 
-  const [productId, setProductId] = useState(initialProductId ? String(initialProductId) : "");
+  const [productId, setProductId] = useState(
+    initialProductId ? String(initialProductId) : "",
+  );
   const [quantity, setQuantity] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -114,10 +120,7 @@ export default function StockInModal({ onClose, onSuccess, initialProductId = ""
             </div>
 
             <div>
-              <h2
-                id="stock-in-title"
-                className="modal-title text-slate-900"
-              >
+              <h2 id="stock-in-title" className="modal-title text-slate-900">
                 Stock In
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">

@@ -64,9 +64,18 @@ function getCurrentUser(req, res) {
 
 async function updateCurrentUser(req, res, next) {
   try {
-    const user = await authService.updateCurrentUserName(req.user.id, req.body.name);
-    res.status(200).json({ success: true, message: "Profile updated successfully.", data: { user } });
-  } catch (error) { next(error); }
+    const user = await authService.updateCurrentUserName(
+      req.user.id,
+      req.body.name,
+    );
+    res.status(200).json({
+      success: true,
+      message: "Profile updated successfully.",
+      data: { user },
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 async function register(req, res, next) {

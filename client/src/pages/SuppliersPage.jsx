@@ -233,9 +233,7 @@ export default function SuppliersPage() {
     <div className="space-y-7">
       {/* Page heading */}
       <section>
-        <h2 className="page-title">
-          Supplier Management
-        </h2>
+        <h2 className="page-title">Supplier Management</h2>
 
         <p className="mt-1 text-sm text-slate-500">
           Manage your suppliers and monitor their product associations.

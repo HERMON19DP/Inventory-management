@@ -142,7 +142,10 @@ export default function StockAdjustmentModal({ onClose, onSuccess }) {
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <form
+          onSubmit={handleSubmit}
+          className="flex min-h-0 flex-1 flex-col overflow-hidden"
+        >
           <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-6">
             <div>
               <label

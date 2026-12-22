@@ -37,9 +37,10 @@ export default function StockOperationsPage() {
   const routeOperation = location.state?.operation;
   const stockInModalOpen = showStockInModal || routeOperation === "stock-in";
   const stockOutModalOpen = showStockOutModal || routeOperation === "stock-out";
-  const activeRestockProductId = routeOperation === "stock-in" && location.state?.productId
-    ? String(location.state.productId)
-    : "";
+  const activeRestockProductId =
+    routeOperation === "stock-in" && location.state?.productId
+      ? String(location.state.productId)
+      : "";
 
   const { user } = useAuth();
   const isAdmin = user?.role?.toLowerCase() === "admin";
@@ -142,9 +143,7 @@ export default function StockOperationsPage() {
     <div className="space-y-7">
       {/* Page heading */}
       <section>
-        <h2 className="page-title">
-          Stock Operations
-        </h2>
+        <h2 className="page-title">Stock Operations</h2>
 
         <p className="mt-1 text-sm text-slate-500">
           Monitor inventory levels and manage stock movements.

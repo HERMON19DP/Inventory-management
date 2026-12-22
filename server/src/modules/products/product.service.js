@@ -115,7 +115,7 @@ async function getProducts(filters) {
   const total = Number(countRows[0].total);
   const offset = (Number(page) - 1) * Number(limit);
 
-  const [products] = await pool.execute(
+  const [products] = await pool.query(
     `${PRODUCT_SELECT}
      WHERE ${whereClause}
      ORDER BY p.created_at DESC, p.id DESC

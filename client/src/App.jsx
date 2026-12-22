@@ -57,13 +57,19 @@ function AppRoutes() {
           <Route path="/suppliers/:id" element={<SupplierDetailsPage />} />
 
           <Route path="/stock/operations" element={<StockOperationsPage />} />
-          <Route path="/stock/transactions" element={<Navigate to="/stock/operations" replace />} />
+          <Route
+            path="/stock/transactions"
+            element={<Navigate to="/stock/operations" replace />}
+          />
           <Route path="/stock/alerts" element={<StockAlertsPage />} />
 
           <Route path="/reports" element={<ReportsPage />} />
 
           <Route path="/users" element={<Navigate to="/dashboard" replace />} />
-          <Route path="/settings" element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="/settings"
+            element={<Navigate to="/dashboard" replace />}
+          />
 
           <Route path="/profile" element={<ProfilePage />} />
         </Route>

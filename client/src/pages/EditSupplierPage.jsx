@@ -228,123 +228,127 @@ function EditSupplierPage() {
       <form onSubmit={handleSubmit} className="w-full space-y-6">
         <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="p-5 sm:p-7">
-          <div className="mb-6 flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
-              <Building2 size={20} />
-            </div>
-
-            <div>
-              <h2 className="font-semibold text-slate-900">
-                Supplier Information
-              </h2>
-              <p className="text-sm text-slate-500">
-                Update the supplier's basic details.
-              </p>
-            </div>
-          </div>
-
-          <div className="space-y-5">
-            {/* Supplier name */}
-            <div>
-              <label
-                htmlFor="name"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Supplier Name <span className="text-red-500">*</span>
-              </label>
-
-              <input
-                id="name"
-                name="name"
-                type="text"
-                value={formData.name}
-                onChange={handleChange}
-                maxLength={150}
-                className={inputClass("name")}
-              />
-
-              {errors.name && (
-                <p className="mt-1.5 text-xs text-red-600">{errors.name}</p>
-              )}
-            </div>
-
-            {/* Email and phone */}
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="email"
-                  className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
-                >
-                  <Mail size={15} className="text-slate-400" />
-                  Email Address
-                </label>
-
-                <input
-                  id="email"
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="supplier@example.com"
-                  className={inputClass("email")}
-                />
-
-                {errors.email && (
-                  <p className="mt-1.5 text-xs text-red-600">{errors.email}</p>
-                )}
+            <div className="mb-6 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                <Building2 size={20} />
               </div>
 
               <div>
-                <label
-                  htmlFor="phone"
-                  className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
-                >
-                  <Phone size={15} className="text-slate-400" />
-                  Phone Number
-                </label>
-
-                <input
-                  id="phone"
-                  name="phone"
-                  type="tel"
-                  value={formData.phone}
-                  onChange={handleChange}
-                  placeholder="e.g. 9876543210"
-                  className={inputClass("phone")}
-                />
-
-                {errors.phone && (
-                  <p className="mt-1.5 text-xs text-red-600">{errors.phone}</p>
-                )}
+                <h2 className="font-semibold text-slate-900">
+                  Supplier Information
+                </h2>
+                <p className="text-sm text-slate-500">
+                  Update the supplier's basic details.
+                </p>
               </div>
             </div>
 
-            {/* Address */}
-            <div>
-              <label
-                htmlFor="address"
-                className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
-              >
-                <MapPin size={15} className="text-slate-400" />
-                Address
-              </label>
+            <div className="space-y-5">
+              {/* Supplier name */}
+              <div>
+                <label
+                  htmlFor="name"
+                  className="mb-2 block text-sm font-medium text-slate-700"
+                >
+                  Supplier Name <span className="text-red-500">*</span>
+                </label>
 
-              <textarea
-                id="address"
-                name="address"
-                value={formData.address}
-                onChange={handleChange}
-                placeholder="Enter the complete supplier address..."
-                rows={4}
-                className={`${inputClass("address")} resize-y`}
-              />
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  value={formData.name}
+                  onChange={handleChange}
+                  maxLength={150}
+                  className={inputClass("name")}
+                />
+
+                {errors.name && (
+                  <p className="mt-1.5 text-xs text-red-600">{errors.name}</p>
+                )}
+              </div>
+
+              {/* Email and phone */}
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="email"
+                    className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
+                  >
+                    <Mail size={15} className="text-slate-400" />
+                    Email Address
+                  </label>
+
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    placeholder="supplier@example.com"
+                    className={inputClass("email")}
+                  />
+
+                  {errors.email && (
+                    <p className="mt-1.5 text-xs text-red-600">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="phone"
+                    className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
+                  >
+                    <Phone size={15} className="text-slate-400" />
+                    Phone Number
+                  </label>
+
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    value={formData.phone}
+                    onChange={handleChange}
+                    placeholder="e.g. 9876543210"
+                    className={inputClass("phone")}
+                  />
+
+                  {errors.phone && (
+                    <p className="mt-1.5 text-xs text-red-600">
+                      {errors.phone}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Address */}
+              <div>
+                <label
+                  htmlFor="address"
+                  className="mb-2 flex items-center gap-2 text-sm font-medium text-slate-700"
+                >
+                  <MapPin size={15} className="text-slate-400" />
+                  Address
+                </label>
+
+                <textarea
+                  id="address"
+                  name="address"
+                  value={formData.address}
+                  onChange={handleChange}
+                  placeholder="Enter the complete supplier address..."
+                  rows={4}
+                  className={`${inputClass("address")} resize-y`}
+                />
+              </div>
             </div>
-          </div>
-          {serverError && (
-            <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-              {serverError}
-            </div>
-          )}
+            {serverError && (
+              <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+                {serverError}
+              </div>
+            )}
           </div>
 
           {/* Actions */}

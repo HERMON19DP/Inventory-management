@@ -48,7 +48,7 @@ async function getDashboardStats() {
 }
 
 async function getRecentTransactions(limit = 10) {
-  const [transactions] = await pool.execute(
+  const [transactions] = await pool.query(
     `SELECT
       st.id,
       st.product_id,

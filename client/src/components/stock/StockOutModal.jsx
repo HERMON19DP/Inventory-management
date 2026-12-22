@@ -107,10 +107,7 @@ export default function StockOutModal({ onClose, onSuccess }) {
             </div>
 
             <div>
-              <h2
-                id="stock-out-title"
-                className="modal-title text-slate-900"
-              >
+              <h2 id="stock-out-title" className="modal-title text-slate-900">
                 Stock Out
               </h2>
               <p className="mt-0.5 text-xs text-slate-500">

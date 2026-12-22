@@ -119,7 +119,12 @@ export default function ProductDetailsPage() {
       await deactivateProduct(product.id);
       navigate("/products", { replace: true });
     } catch (err) {
-      setDeactivationError(err.response?.data?.message || (err.response ? `Unable to deactivate this product (HTTP ${err.response.status}).` : "Unable to reach the server. Check your connection and try again."));
+      setDeactivationError(
+        err.response?.data?.message ||
+          (err.response
+            ? `Unable to deactivate this product (HTTP ${err.response.status}).`
+            : "Unable to reach the server. Check your connection and try again."),
+      );
     } finally {
       setDeactivating(false);
     }
@@ -207,9 +212,7 @@ export default function ProductDetailsPage() {
             Back to products
           </Link>
 
-          <h2 className="mt-3 page-title">
-            Product Details
-          </h2>
+          <h2 className="mt-3 page-title">Product Details</h2>
 
           <p className="mt-1 text-sm text-slate-500">
             View product information and inventory availability.
@@ -218,14 +221,24 @@ export default function ProductDetailsPage() {
 
         {isAdmin && (
           <div className="flex flex-wrap gap-2">
-          <Link
-            to={`/products/${product.id}/edit`}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
-          >
-            <Pencil size={16} />
-            Edit Product
-          </Link>
-          <button type="button" onClick={() => { setDeactivationError(""); setShowDeactivateDialog(true); }} className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50"><Trash2 size={16} />Deactivate Product</button>
+            <Link
+              to={`/products/${product.id}/edit`}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white transition hover:bg-blue-700"
+            >
+              <Pencil size={16} />
+              Edit Product
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setDeactivationError("");
+                setShowDeactivateDialog(true);
+              }}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-red-200 bg-white px-4 text-sm font-semibold text-red-700 transition hover:bg-red-50"
+            >
+              <Trash2 size={16} />
+              Deactivate Product
+            </button>
           </div>
         )}
       </div>
@@ -375,7 +388,16 @@ export default function ProductDetailsPage() {
           />
         </div>
       </section>
-      <DeactivateProductDialog product={showDeactivateDialog ? product : null} loading={deactivating} error={deactivationError} onClose={() => { setShowDeactivateDialog(false); setDeactivationError(""); }} onConfirm={handleDeactivate} />
+      <DeactivateProductDialog
+        product={showDeactivateDialog ? product : null}
+        loading={deactivating}
+        error={deactivationError}
+        onClose={() => {
+          setShowDeactivateDialog(false);
+          setDeactivationError("");
+        }}
+        onConfirm={handleDeactivate}
+      />
     </div>
   );
 }
