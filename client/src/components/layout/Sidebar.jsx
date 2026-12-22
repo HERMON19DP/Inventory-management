@@ -71,7 +71,7 @@ export default function Sidebar({ open, onClose }) {
               <Boxes size={20} />
             </div>
             <span className="text-lg font-bold tracking-tight text-slate-900">
-              StockFlow
+              INVEN
             </span>
           </div>
 

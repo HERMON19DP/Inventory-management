@@ -57,16 +57,16 @@ export default function LoginPage() {
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            StockFlow
+            INVEN
           </h1>
 
           <p className="mt-2 text-sm text-slate-500">
-            Inventory management made simple.
+            Inventory Management System
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-sm sm:p-9">
-          <h2 className="text-xl font-semibold text-slate-900">Welcome back</h2>
+          <h2 className="text-xl font-semibold text-slate-900">Welcome to INVEN</h2>
 
           <p className="mt-1 text-sm text-slate-500">
             Sign in to access your inventory.

@@ -250,7 +250,7 @@ export default function ReportsPage() {
       );
       const link = document.createElement("a");
       link.href = blobUrl;
-      link.download = `stockflow-products-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.download = `inven-products-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(link);
       link.click();
       link.remove();
