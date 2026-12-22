@@ -157,7 +157,7 @@ function EditSupplierPage() {
 
   if (isLoading) {
     return (
-      <div className="max-w-4xl animate-pulse space-y-6">
+      <div className="mx-auto w-full max-w-5xl animate-pulse space-y-6">
         <div>
           <div className="h-4 w-32 rounded bg-slate-200" />
           <div className="mt-4 h-7 w-48 rounded bg-slate-200" />
@@ -179,7 +179,7 @@ function EditSupplierPage() {
 
   if (loadError) {
     return (
-      <div className="max-w-4xl space-y-5">
+      <div className="mx-auto w-full max-w-5xl space-y-5">
         <Link
           to="/suppliers"
           className="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-blue-600"
@@ -207,7 +207,7 @@ function EditSupplierPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-5xl space-y-6">
       {/* Page heading */}
       <div>
         <Link
@@ -218,15 +218,16 @@ function EditSupplierPage() {
           Back to Supplier
         </Link>
 
-        <h1 className="text-2xl font-semibold text-slate-900">Edit Supplier</h1>
+        <h1 className="mt-4 page-title">Edit Supplier</h1>
 
         <p className="mt-1 text-sm text-slate-500">
           Update the supplier's contact and address information.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-w-4xl space-y-6">
-        <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <form onSubmit={handleSubmit} className="w-full space-y-6">
+        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="p-5 sm:p-7">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
               <Building2 size={20} />
@@ -268,7 +269,7 @@ function EditSupplierPage() {
             </div>
 
             {/* Email and phone */}
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="email"
@@ -339,40 +340,40 @@ function EditSupplierPage() {
               />
             </div>
           </div>
-        </div>
-
-        {serverError && (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-            {serverError}
+          {serverError && (
+            <div className="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              {serverError}
+            </div>
+          )}
           </div>
-        )}
 
-        {/* Actions */}
-        <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-          <Link
-            to={`/suppliers/${id}`}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-          >
-            Cancel
-          </Link>
+          {/* Actions */}
+          <div className="flex flex-col-reverse justify-end gap-3 border-t border-slate-200 bg-slate-50 px-5 py-4 sm:flex-row sm:px-7">
+            <Link
+              to={`/suppliers/${id}`}
+              className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            >
+              Cancel
+            </Link>
 
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isSubmitting ? (
-              <>
-                <LoaderCircle size={16} className="animate-spin" />
-                Saving...
-              </>
-            ) : (
-              <>
-                <Save size={16} />
-                Save Changes
-              </>
-            )}
-          </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isSubmitting ? (
+                <>
+                  <LoaderCircle size={16} className="animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                <>
+                  <Save size={16} />
+                  Save Changes
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </form>
     </div>

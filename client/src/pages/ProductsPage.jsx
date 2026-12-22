@@ -300,7 +300,12 @@ export default function ProductsPage() {
         setProductsRetry((count) => count + 1);
       }
     } catch (error) {
-      setDeactivationError(error.response?.data?.message || (error.response ? `Unable to deactivate this product (HTTP ${error.response.status}).` : "Unable to reach the server. Check your connection and try again."));
+      setDeactivationError(
+        error.response?.data?.message ||
+          (error.response
+            ? `Unable to deactivate this product (HTTP ${error.response.status}).`
+            : "Unable to reach the server. Check your connection and try again."),
+      );
     } finally {
       setDeactivating(false);
     }
@@ -310,9 +315,7 @@ export default function ProductsPage() {
     <div className="space-y-7">
       {/* Page heading */}
       <section>
-        <h2 className="page-title">
-          Product Catalogue
-        </h2>
+        <h2 className="page-title">Product Catalogue</h2>
         <p className="mt-1 text-sm text-slate-500">
           Manage your products, pricing and inventory availability.
         </p>
@@ -324,9 +327,6 @@ export default function ProductsPage() {
           <h3 className="text-base font-semibold text-slate-900">
             Product Overview
           </h3>
-          <p className="mt-1 text-sm text-slate-500">
-            A quick overview of your product catalogue.
-          </p>
         </div>
 
         {statsLoading ? (
@@ -423,12 +423,12 @@ export default function ProductsPage() {
             </div>
 
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-              <div className="flex items-center gap-2 text-sm font-medium text-slate-600">
+              <div className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm font-medium text-slate-600">
                 <SlidersHorizontal size={16} />
                 Filters
               </div>
 
-              <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="grid min-w-0 flex-1 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 <select
                   value={category}
                   onChange={(event) => {
@@ -436,7 +436,7 @@ export default function ProductsPage() {
                     setPage(1);
                   }}
                   disabled={filtersLoading}
-                  className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                  className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
                 >
                   <option value="">All categories</option>
                   {categories.map((item) => (
@@ -453,7 +453,7 @@ export default function ProductsPage() {
                     setPage(1);
                   }}
                   disabled={filtersLoading}
-                  className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
+                  className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50"
                 >
                   <option value="">All suppliers</option>
                   {suppliers.map((item) => (
@@ -469,7 +469,7 @@ export default function ProductsPage() {
                     setStatus(event.target.value);
                     setPage(1);
                   }}
-                  className="h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="">All stock statuses</option>
                   <option value="in-stock">In stock</option>
@@ -482,7 +482,7 @@ export default function ProductsPage() {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="h-10 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+                  className="h-10 shrink-0 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
                 >
                   Clear filters
                 </button>
@@ -497,21 +497,43 @@ export default function ProductsPage() {
 
         {/* Product table */}
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[1150px] text-left text-sm">
+          <table className="w-full min-w-[1150px] table-fixed text-left text-sm">
+            <colgroup>
+              <col className="w-[20%]" />
+              <col className="w-[11%]" />
+              <col className="w-[13%]" />
+              <col className="w-[9%]" />
+              <col className="w-[12%]" />
+              <col className="w-[12%]" />
+              <col className="w-[13%]" />
+              <col className="w-[10%]" />
+            </colgroup>
             <thead className="bg-slate-50 table-header uppercase tracking-wide text-slate-500">
               <tr>
-                <th className="px-5 py-3 font-semibold">Product</th>
-                <th className="px-5 py-3 font-semibold">Category</th>
-                <th className="px-5 py-3 font-semibold">Supplier</th>
-                <th className="px-5 py-3 text-right font-semibold">Quantity</th>
-                <th className="px-5 py-3 text-right font-semibold">
+                <th className="whitespace-nowrap px-4 py-3 font-semibold">
+                  Product
+                </th>
+                <th className="whitespace-nowrap px-4 py-3 font-semibold">
+                  Category
+                </th>
+                <th className="whitespace-nowrap px-4 py-3 font-semibold">
+                  Supplier
+                </th>
+                <th className="whitespace-nowrap px-4 py-3 text-right font-semibold">
+                  Quantity
+                </th>
+                <th className="whitespace-nowrap px-4 py-3 text-right font-semibold">
                   Purchase Price
                 </th>
-                <th className="px-5 py-3 text-right font-semibold">
+                <th className="whitespace-nowrap px-4 py-3 text-right font-semibold">
                   Selling Price
                 </th>
-                <th className="px-5 py-3 font-semibold">Stock Status</th>
-                <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                <th className="whitespace-nowrap px-4 py-3 font-semibold">
+                  Stock Status
+                </th>
+                <th className="whitespace-nowrap px-4 py-3 text-center font-semibold">
+                  Actions
+                </th>
               </tr>
             </thead>
 
@@ -520,7 +542,7 @@ export default function ProductsPage() {
                 Array.from({ length: 5 }).map((_, index) => (
                   <tr key={index} className="animate-pulse">
                     {Array.from({ length: 7 }).map((__, cellIndex) => (
-                      <td key={cellIndex} className="px-5 py-5">
+                      <td key={cellIndex} className="px-4 py-5 align-middle">
                         <div className="h-4 w-20 rounded bg-slate-200" />
                       </td>
                     ))}
@@ -528,7 +550,7 @@ export default function ProductsPage() {
                 ))
               ) : productsError ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-12 text-center">
+                  <td colSpan={8} className="px-4 py-12 text-center">
                     <p className="font-medium text-red-600">{productsError}</p>
                     <button
                       type="button"
@@ -541,7 +563,7 @@ export default function ProductsPage() {
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-14 text-center">
+                  <td colSpan={8} className="px-4 py-14 text-center">
                     <Package size={30} className="mx-auto text-slate-300" />
                     <p className="mt-3 font-medium text-slate-700">
                       No products found
@@ -569,52 +591,52 @@ export default function ProductsPage() {
                       key={product.id}
                       className="transition hover:bg-slate-50/70"
                     >
-                      <td className="px-5 py-4">
+                      <td className="px-4 py-4 align-middle">
                         <Link
                           to={`/products/${product.id}`}
-                          className="font-medium text-slate-900 transition hover:text-blue-600 hover:underline"
+                          className="block whitespace-normal break-words font-medium text-slate-900 transition hover:text-blue-600 hover:underline"
                         >
                           {product.name}
                         </Link>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs leading-4 text-slate-500">
                           SKU: {product.sku}
                         </p>
                       </td>
 
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-4 py-4 align-middle text-slate-600">
                         {product.category_name}
                       </td>
 
-                      <td className="px-5 py-4 text-slate-600">
+                      <td className="px-4 py-4 align-middle text-slate-600">
                         {product.supplier_name}
                       </td>
 
-                      <td className="px-5 py-4 text-right font-medium tabular-nums text-slate-800">
+                      <td className="px-4 py-4 text-right align-middle font-medium tabular-nums text-slate-800">
                         {numberFormatter.format(Number(product.quantity))}
                         <span className="ml-1 text-xs font-normal text-slate-400">
                           units
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 text-right tabular-nums text-slate-600">
+                      <td className="px-4 py-4 text-right align-middle tabular-nums text-slate-600">
                         {formatCurrency(product.purchase_price)}
                       </td>
 
-                      <td className="px-5 py-4 text-right tabular-nums text-slate-600">
+                      <td className="px-4 py-4 text-right align-middle tabular-nums text-slate-600">
                         {formatCurrency(product.selling_price)}
                       </td>
 
-                      <td className="px-5 py-4">
+                      <td className="px-4 py-4 align-middle">
                         <span
-                          className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset ${stockStatus.className}`}
+                          className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset ${stockStatus.className}`}
                         >
                           {stockStatus.label}
                         </span>
                       </td>
-                      <td className="px-5 py-4 text-right">
+                      <td className="px-4 py-4 align-middle">
                         {isAdmin && (
-                          <div className="flex items-center justify-end gap-1">
+                          <div className="flex items-center justify-center gap-1">
                             <Link
                               to={`/products/${product.id}/edit`}
                               aria-label={`Edit ${product.name}`}
@@ -713,7 +735,16 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      <DeactivateProductDialog product={selectedProduct} loading={deactivating} error={deactivationError} onClose={() => { setSelectedProduct(null); setDeactivationError(""); }} onConfirm={handleDeactivateProduct} />
+      <DeactivateProductDialog
+        product={selectedProduct}
+        loading={deactivating}
+        error={deactivationError}
+        onClose={() => {
+          setSelectedProduct(null);
+          setDeactivationError("");
+        }}
+        onConfirm={handleDeactivateProduct}
+      />
     </div>
   );
 }

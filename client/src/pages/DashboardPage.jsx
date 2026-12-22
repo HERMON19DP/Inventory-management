@@ -136,9 +136,7 @@ export default function DashboardPage() {
     <div className="space-y-8">
       {/* Page heading */}
       <section>
-        <h1 className="page-title">
-          Dashboard
-        </h1>
+        <h1 className="page-title">Dashboard</h1>
         <p className="mt-1 text-sm text-slate-500">
           Here's an overview of your inventory and stock activity.
         </p>
@@ -150,9 +148,6 @@ export default function DashboardPage() {
           <h2 className="text-base font-semibold text-slate-900">
             Quick Actions
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Common inventory operations, just a click away.
-          </p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -188,9 +183,6 @@ export default function DashboardPage() {
           <h2 className="text-base font-semibold text-slate-900">
             Inventory Overview
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
-            A snapshot of your current inventory.
-          </p>
         </div>
 
         {loading ? (
