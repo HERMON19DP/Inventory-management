@@ -497,16 +497,32 @@ export default function ProductsPage() {
 
         {/* Product table */}
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[1150px] table-fixed text-left text-sm">
+          <table
+            className={`w-full table-fixed text-left text-sm ${isAdmin ? "min-w-[1150px]" : "min-w-[1035px]"}`}
+          >
             <colgroup>
-              <col className="w-[20%]" />
-              <col className="w-[11%]" />
-              <col className="w-[13%]" />
-              <col className="w-[9%]" />
-              <col className="w-[12%]" />
-              <col className="w-[12%]" />
-              <col className="w-[13%]" />
-              <col className="w-[10%]" />
+              {isAdmin ? (
+                <>
+                  <col className="w-[20%]" />
+                  <col className="w-[11%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[9%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[10%]" />
+                </>
+              ) : (
+                <>
+                  <col className="w-[22%]" />
+                  <col className="w-[12%]" />
+                  <col className="w-[15%]" />
+                  <col className="w-[10%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[13%]" />
+                  <col className="w-[15%]" />
+                </>
+              )}
             </colgroup>
             <thead className="bg-slate-50 table-header uppercase tracking-wide text-slate-500">
               <tr>
@@ -531,9 +547,11 @@ export default function ProductsPage() {
                 <th className="whitespace-nowrap px-4 py-3 font-semibold">
                   Stock Status
                 </th>
-                <th className="whitespace-nowrap px-4 py-3 text-center font-semibold">
-                  Actions
-                </th>
+                {isAdmin && (
+                  <th className="whitespace-nowrap px-4 py-3 text-center font-semibold">
+                    Actions
+                  </th>
+                )}
               </tr>
             </thead>
 
@@ -541,16 +559,21 @@ export default function ProductsPage() {
               {productsLoading ? (
                 Array.from({ length: 5 }).map((_, index) => (
                   <tr key={index} className="animate-pulse">
-                    {Array.from({ length: 7 }).map((__, cellIndex) => (
-                      <td key={cellIndex} className="px-4 py-5 align-middle">
-                        <div className="h-4 w-20 rounded bg-slate-200" />
-                      </td>
-                    ))}
+                    {Array.from({ length: isAdmin ? 8 : 7 }).map(
+                      (__, cellIndex) => (
+                        <td key={cellIndex} className="px-4 py-5 align-middle">
+                          <div className="h-4 w-20 rounded bg-slate-200" />
+                        </td>
+                      ),
+                    )}
                   </tr>
                 ))
               ) : productsError ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-12 text-center">
+                  <td
+                    colSpan={isAdmin ? 8 : 7}
+                    className="px-4 py-12 text-center"
+                  >
                     <p className="font-medium text-red-600">{productsError}</p>
                     <button
                       type="button"
@@ -563,7 +586,10 @@ export default function ProductsPage() {
                 </tr>
               ) : products.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-4 py-14 text-center">
+                  <td
+                    colSpan={isAdmin ? 8 : 7}
+                    className="px-4 py-14 text-center"
+                  >
                     <Package size={30} className="mx-auto text-slate-300" />
                     <p className="mt-3 font-medium text-slate-700">
                       No products found
@@ -634,8 +660,8 @@ export default function ProductsPage() {
                           {stockStatus.label}
                         </span>
                       </td>
-                      <td className="px-4 py-4 align-middle">
-                        {isAdmin && (
+                      {isAdmin && (
+                        <td className="px-4 py-4 align-middle">
                           <div className="flex items-center justify-center gap-1">
                             <Link
                               to={`/products/${product.id}/edit`}
@@ -659,8 +685,8 @@ export default function ProductsPage() {
                               <Trash2 size={16} />
                             </button>
                           </div>
-                        )}
-                      </td>
+                        </td>
+                      )}
                     </tr>
                   );
                 })

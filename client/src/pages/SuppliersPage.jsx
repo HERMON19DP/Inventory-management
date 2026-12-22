@@ -389,7 +389,11 @@ export default function SuppliersPage() {
                 <th className="px-5 py-3 font-semibold">Address</th>
                 <th className="px-5 py-3 text-right font-semibold">Products</th>
                 <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3 text-right font-semibold">Actions</th>
+                {isAdmin && (
+                  <th className="px-5 py-3 text-right font-semibold">
+                    Actions
+                  </th>
+                )}
               </tr>
             </thead>
 
@@ -397,16 +401,21 @@ export default function SuppliersPage() {
               {suppliersLoading ? (
                 Array.from({ length: 5 }).map((_, index) => (
                   <tr key={index} className="animate-pulse">
-                    {Array.from({ length: 6 }).map((__, cellIndex) => (
-                      <td key={cellIndex} className="px-5 py-5">
-                        <div className="h-4 w-24 rounded bg-slate-200" />
-                      </td>
-                    ))}
+                    {Array.from({ length: isAdmin ? 6 : 5 }).map(
+                      (__, cellIndex) => (
+                        <td key={cellIndex} className="px-5 py-5">
+                          <div className="h-4 w-24 rounded bg-slate-200" />
+                        </td>
+                      ),
+                    )}
                   </tr>
                 ))
               ) : suppliersError ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-12 text-center">
+                  <td
+                    colSpan={isAdmin ? 6 : 5}
+                    className="px-5 py-12 text-center"
+                  >
                     <p className="font-medium text-red-600">{suppliersError}</p>
 
                     <button
@@ -420,7 +429,10 @@ export default function SuppliersPage() {
                 </tr>
               ) : suppliers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-14 text-center">
+                  <td
+                    colSpan={isAdmin ? 6 : 5}
+                    className="px-5 py-14 text-center"
+                  >
                     <Truck size={30} className="mx-auto text-slate-300" />
 
                     <p className="mt-3 font-medium text-slate-700">
@@ -510,42 +522,48 @@ export default function SuppliersPage() {
                         </span>
                       </td>
 
-                      <td className="px-5 py-4 text-right">
-                        <div className="flex items-center justify-end gap-1">
-                          {/* Edit supplier */}
-                          {isAdmin && (
-                            <Link
-                              to={`/suppliers/${supplier.id}/edit`}
-                              aria-label={`Edit ${supplier.name}`}
-                              title="Edit supplier"
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
-                            >
-                              <Pencil size={16} />
-                            </Link>
-                          )}
+                      {isAdmin && (
+                        <td className="px-5 py-4 text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            {/* Edit supplier */}
+                            {isAdmin && (
+                              <Link
+                                to={`/suppliers/${supplier.id}/edit`}
+                                aria-label={`Edit ${supplier.name}`}
+                                title="Edit supplier"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+                              >
+                                <Pencil size={16} />
+                              </Link>
+                            )}
 
-                          {/* Deactivate supplier */}
-                          {isAdmin && Number(supplier.is_active) === 1 && (
-                            <button
-                              type="button"
-                              onClick={() => handleDeactivateSupplier(supplier)}
-                              disabled={deactivatingSupplierId === supplier.id}
-                              aria-label={`Deactivate ${supplier.name}`}
-                              title="Deactivate supplier"
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                              {deactivatingSupplierId === supplier.id ? (
-                                <LoaderCircle
-                                  size={16}
-                                  className="animate-spin"
-                                />
-                              ) : (
-                                <Trash2 size={16} />
-                              )}
-                            </button>
-                          )}
-                        </div>
-                      </td>
+                            {/* Deactivate supplier */}
+                            {isAdmin && Number(supplier.is_active) === 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  handleDeactivateSupplier(supplier)
+                                }
+                                disabled={
+                                  deactivatingSupplierId === supplier.id
+                                }
+                                aria-label={`Deactivate ${supplier.name}`}
+                                title="Deactivate supplier"
+                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                              >
+                                {deactivatingSupplierId === supplier.id ? (
+                                  <LoaderCircle
+                                    size={16}
+                                    className="animate-spin"
+                                  />
+                                ) : (
+                                  <Trash2 size={16} />
+                                )}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   );
                 })

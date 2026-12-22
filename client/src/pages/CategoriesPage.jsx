@@ -277,25 +277,32 @@ export default function CategoriesPage() {
                     </th>
                     <th className="px-5 py-3 font-semibold">Status</th>
                     <th className="px-5 py-3 font-semibold">Created On</th>
-                    <th className="px-5 py-3 text-right font-semibold">
-                      Actions
-                    </th>
+                    {isAdmin && (
+                      <th className="px-5 py-3 text-right font-semibold">
+                        Actions
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {loading ? (
                     Array.from({ length: 5 }).map((_, i) => (
                       <tr key={i} className="animate-pulse">
-                        {Array.from({ length: 6 }).map((__, j) => (
-                          <td key={j} className="px-5 py-5">
-                            <div className="h-4 w-20 rounded bg-slate-200" />
-                          </td>
-                        ))}
+                        {Array.from({ length: isAdmin ? 6 : 5 }).map(
+                          (__, j) => (
+                            <td key={j} className="px-5 py-5">
+                              <div className="h-4 w-20 rounded bg-slate-200" />
+                            </td>
+                          ),
+                        )}
                       </tr>
                     ))
                   ) : categories.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="px-5 py-14 text-center">
+                      <td
+                        colSpan={isAdmin ? 6 : 5}
+                        className="px-5 py-14 text-center"
+                      >
                         <Tags size={28} className="mx-auto text-slate-300" />
                         <p className="mt-3 font-medium text-slate-700">
                           No categories found
@@ -336,35 +343,33 @@ export default function CategoriesPage() {
                           <td className="whitespace-nowrap px-5 py-4 text-slate-500">
                             {formatDate(category.created_at)}
                           </td>
-                          <td className="px-5 py-4">
-                            <div className="flex items-center justify-end gap-1">
-                              {isAdmin && (
-                                <>
-                                  <button
-                                    type="button"
-                                    onClick={() => {
-                                      setModalCategory(category);
-                                      setShowForm(true);
-                                    }}
-                                    aria-label={`Edit ${category.name}`}
-                                    title="Edit category"
-                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600"
-                                  >
-                                    <Pencil size={16} />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={() => setStatusCategory(category)}
-                                    aria-label={`${active ? "Deactivate" : "Activate"} ${category.name}`}
-                                    title={`${active ? "Deactivate" : "Activate"} category`}
-                                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"
-                                  >
-                                    <Trash2 size={16} />
-                                  </button>
-                                </>
-                              )}
-                            </div>
-                          </td>
+                          {isAdmin && (
+                            <td className="px-5 py-4">
+                              <div className="flex items-center justify-end gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setModalCategory(category);
+                                    setShowForm(true);
+                                  }}
+                                  aria-label={`Edit ${category.name}`}
+                                  title="Edit category"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-blue-50 hover:text-blue-600"
+                                >
+                                  <Pencil size={16} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setStatusCategory(category)}
+                                  aria-label={`${active ? "Deactivate" : "Activate"} ${category.name}`}
+                                  title={`${active ? "Deactivate" : "Activate"} category`}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-red-50 hover:text-red-600"
+                                >
+                                  <Trash2 size={16} />
+                                </button>
+                              </div>
+                            </td>
+                          )}
                         </tr>
                       );
                     })
