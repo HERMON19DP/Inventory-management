@@ -1,18 +1,26 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
-import { Boxes, Eye, EyeOff, LockKeyhole } from "lucide-react";
+import { Boxes, ShieldCheck, UserRound, LockKeyhole } from "lucide-react";
 import toast from "react-hot-toast";
 
 import { useAuth } from "../context/useAuth";
+
+const DEMO_ACCOUNTS = {
+  admin: {
+    email: "admin@yourdomain.com",
+    password: "admin123",
+  },
+  staff: {
+    email: "staff01@stockflow.dev",
+    password: "StockFlowDev2026!",
+  },
+};
 
 export default function LoginPage() {
   const { login, user, loading } = useAuth();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [submitting, setSubmitting] = useState(false);
+  const [submittingRole, setSubmittingRole] = useState(null);
 
   if (loading) {
     return (
@@ -26,25 +34,28 @@ export default function LoginPage() {
     return <Navigate to="/dashboard" replace />;
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
-
-    if (!email.trim() || !password) {
-      toast.error("Please enter your email and password.");
-      return;
-    }
+  async function handleDemoLogin(role) {
+    const account = DEMO_ACCOUNTS[role];
 
     try {
-      setSubmitting(true);
-      await login(email.trim(), password);
-      toast.success("Welcome back!");
+      setSubmittingRole(role);
+
+      await login(account.email, account.password);
+
+      toast.success(
+        role === "admin"
+          ? "Welcome to the admin workspace!"
+          : "Welcome to the staff workspace!",
+      );
+
       navigate("/dashboard", { replace: true });
     } catch (error) {
       toast.error(
-        error.response?.data?.message || "Unable to sign in. Please try again.",
+        error.response?.data?.message ||
+          "Unable to access the demo account. Please try again.",
       );
     } finally {
-      setSubmitting(false);
+      setSubmittingRole(null);
     }
   }
 
@@ -71,70 +82,70 @@ export default function LoginPage() {
           </h2>
 
           <p className="mt-1 text-sm text-slate-500">
-            Sign in to access your inventory.
+            Choose a demo account to explore the workspace.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-            <div>
-              <label
-                htmlFor="email"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Email address
-              </label>
-
-              <input
-                id="email"
-                type="email"
-                autoComplete="username"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@company.com"
-                className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm outline-none transition focus:border-blue-500 focus:ring-3 focus:ring-blue-100"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="password"
-                className="mb-2 block text-sm font-medium text-slate-700"
-              >
-                Password
-              </label>
-
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your password"
-                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-11 text-sm outline-none transition focus:border-blue-500 focus:ring-3 focus:ring-blue-100"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
-                >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                </button>
+          <div className="mt-7 space-y-4">
+            <button
+              type="button"
+              onClick={() => handleDemoLogin("admin")}
+              disabled={submittingRole !== null}
+              className="flex w-full items-center gap-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-left transition hover:border-blue-400 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-600 text-white">
+                {submittingRole === "admin" ? (
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                ) : (
+                  <ShieldCheck size={23} />
+                )}
               </div>
-            </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-slate-900">
+                  {submittingRole === "admin"
+                    ? "Signing in..."
+                    : "Demo as Admin"}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Full access to inventory management.
+                </p>
+              </div>
+
+              <LockKeyhole size={17} className="shrink-0 text-blue-600" />
+            </button>
 
             <button
-              type="submit"
-              disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              type="button"
+              onClick={() => handleDemoLogin("staff")}
+              disabled={submittingRole !== null}
+              className="flex w-full items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-blue-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <LockKeyhole size={16} />
-              {submitting ? "Signing in..." : "Sign in"}
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+                {submittingRole === "staff" ? (
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                ) : (
+                  <UserRound size={23} />
+                )}
+              </div>
+
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-slate-900">
+                  {submittingRole === "staff"
+                    ? "Signing in..."
+                    : "Demo as Staff"}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Explore inventory with staff permissions.
+                </p>
+              </div>
+
+              <LockKeyhole size={17} className="shrink-0 text-slate-400" />
             </button>
-          </form>
+          </div>
+
+          <p className="mt-6 text-center text-xs text-slate-400">
+            Select an account to access the demo workspace.
+          </p>
         </div>
 
         <p className="mt-6 text-center text-xs text-slate-400">
